@@ -26,7 +26,7 @@ STATIC_DIR = os.path.join(BASE_DIR, 'gstatic')
 SECRET_KEY = 'django-insecure-7$l(lis0z$=u#&ipoip6!rgq_*4c3d1wcdjt=)qqs0x4w_+d1c'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ["*"]
 
@@ -115,17 +115,13 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/4.0/howto/static-files/
 
 STATIC_URL = '/gstatic/'
-# STATIC_ROOT = os.path.join(BASE_DIR, 'gstatic')
-STATIC_ROOT = '/home/u1r60cp6vyvs/public_html/gstatic'
-
+STATIC_ROOT = '/gstatic'
 STATICFILES_DIRS = [
-   '/home/u1r60cp6vyvs/greenvasa/gstatic',
-   #BASE_DIR / "gstatic",
-]
-
+        os.path.join(BASE_DIR, 'gstatic')
+    ]
 MEDIA_URL = '/gmedia/'
-# MEDIA_ROOT = BASE_DIR / 'gmedia'
-MEDIA_ROOT = '/home/u1r60cp6vyvs/public_html/greenvasa.christinfotech.org/gmedia/'
+MEDIA_ROOT = BASE_DIR / 'gmedia'
+# MEDIA_ROOT = '/home/u1r60cp6vyvs/public_html/greenvasa.christinfotech.org/gmedia/'
 
 # LOGIN_URL = '/login'
 # LOGIN_REDIRECT_URL = '/products'
