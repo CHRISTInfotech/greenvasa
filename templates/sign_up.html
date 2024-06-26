@@ -1,6 +1,12 @@
-{% extends 'base.html' %}
+{% extends 'base2.html' %}
 {% load static %}
 {% block content %}
+
+<style>
+    label{
+        color: black;
+    }
+</style>
 
 
     {% if msg %}
@@ -18,8 +24,8 @@
                 <div>
                     <img class="d-block mx-auto" src="{% static 'img/logo1.png' %}" alt="" width="250">
                     <h5 class="card-title text-center mb-5 fw-bold fs-3"
-                        style="font-family: Lusitana;color: #005C45">
-                        GREENVASA <sub style="font-family: 'Satisfy';">making living sustainable</sub></h5>
+                        style="font-family: Satisfy;color: #fff">
+                        Greenvasa <sub style="font-family: '';">Making living sustainable</sub></h5>
                 </div>
             </div>
             <div class="col p-5">

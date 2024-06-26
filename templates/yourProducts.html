@@ -1,4 +1,4 @@
-{% extends 'base.html' %}
+{% extends 'base2.html' %}
 {% load static %}
 {% block content %}
 
@@ -17,7 +17,7 @@
                             <a href="/products_details/{{ product.product_id }}" class="text-decoration-none">
                                 <div class="row">
                                     <div class="col-12 text-center mb-3">
-                                        <small class="text-dark text-muted">Posted before
+                                        <small class="text-light">Posted before
                                             : {{ product.product_created_on|timesince }}</small>
                                     </div>
                                     <div class="col-5">
@@ -70,13 +70,13 @@
 
                                     <div class="col-7">
                                         <span class="badge bg-success float-end p-2">{{ product.status }}</span>
-                                        <div class="fw-bolder fs-2 text-dark">
+                                        <div class="fw-bolder fs-2 text-light">
                                             {{ product.product_name }}
                                         </div>
-                                        <div class="fw-bold fs-3" style="color: #005C45">
+                                        <div class="fw-bold fs-3" style="color: #028d6a">
                                             ₹ {{ product.expected_price }}
                                         </div>
-                                        <div class="fw-normal text-dark">
+                                        <div class="fw-normal text-light">
                                             {{ product.product_description|truncatechars:100 }}
                                         </div>
                                     </div>
