@@ -8,6 +8,11 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.admin.views.decorators import staff_member_required
 from django.utils import timezone
+from django.core.mail import send_mail
+from django.conf import settings
+from random import randint
+import socket
+socket.getaddrinfo('smtp.gmail.com', 80)
 
 from greenvasadev.settings import BASE_DIR
 from main.models import ProductsTable, UserDetails
@@ -18,7 +23,8 @@ from main.models import ProductsTable, UserDetails
 def index(request):
     request.session["login_status"] = False
     login_status = request.session["login_status"]
-    return render(request, 'landing.html')
+    # return render(request, 'landing.html')
+    return render(request, 'products.html')
 
 
 def aboutUs(request):
@@ -34,25 +40,89 @@ def g_sign_up(request):
         return redirect('/products')
     else:
         if request.method == 'POST':
-            if request.POST['nPassword1'].strip() == request.POST['nPassword2'].strip():
-                user = User(password=make_password(request.POST['nPassword1'].strip()),
-                            username=request.POST['nEmail'],
-                            email=request.POST['nEmail'],
-                            first_name=request.POST['nName'])
-                user.save()
-                userdetails = UserDetails(user_name=user.username, email=user.email,
-                                          mobile_number=request.POST['nPhone'], user_id=user)
-                userdetails.save()
-                return redirect('main:g_login')
+            email = request.POST['nEmail'].strip()
+            if email.endswith('christuniversity.in'):
+                if request.POST['nPassword1'].strip() == request.POST['nPassword2'].strip():
+                    user = User(password=make_password(request.POST['nPassword1'].strip()),
+                                username=email,
+                                email=email,
+                                first_name=request.POST['nName'],
+                                is_active=False)
+                    user.save()
+                    userDetails=UserDetails.objects.create(
+                        user_id=user,
+                        user_name=email,
+                        email=email,
+                        mobile_number=request.POST.get('nPhone')
+                        )
+                    
+
+                    # generate OTP
+                    otp = randint(100000, 999999)
+                    userDetails.otp=otp
+                    userDetails.save()
+
+
+                    # save OTP to session
+                    request.session['otp'] = otp
+                    
+                    request.session['user_id'] = user.is_authenticated
+
+                    # send otp via email
+                    send_mail(
+                        'Your OTP code', 
+                        f'Your OTP code is {otp}',
+                        settings.DEFAULT_FROM_EMAIL,
+                        [email],
+                        fail_silently=False,
+                    )
+
+                    #redirect to OTP verification page
+                    return redirect('main:match_otp',user.id)
+
+                    # userdetails = UserDetails(user_name=user.username, email=user.email,
+                    #                         mobile_number=request.POST['nPhone'], user_id=user)
+                    # userdetails.save()
+                    # return redirect('main:g_login')
+                else:
+                    context = {
+                        'msg': 'Password did not matched. Please try again.'
+                    }
+                    return render(request, 'sign_up.html', context)
             else:
                 context = {
-                    'msg': 'Error in the inputs given, kindly make sure that you are using proper details to create user'
+                    'msg': 'Please use christuniversity email id to sign up'   
                 }
                 return render(request, 'sign_up.html', context)
         context = {
             'msg': ''
         }
         return render(request, 'sign_up.html', context)
+    
+def match_otp(request,id):
+    if request.method == 'POST':
+        input_otp = request.POST['otp'].strip()
+        
+        user = User.objects.get(id=id)
+        userDetails=UserDetails.objects.get(user_id=user)
+        stored_otp=userDetails.otp
+
+        if input_otp == stored_otp:
+            user.is_active = True
+            user.save()
+
+            # clear otp from session
+            del request.session['otp']
+            del request.session['user_id']
+
+            return redirect('main:g_login')
+        else:
+            context = {
+                'msg': 'Invalid OTP. Please try again'
+            }
+            return render(request, 'match_otp.html', context)
+    return render(request, 'match_otp.html')
+
 
 
 def g_login(request):
@@ -74,7 +144,8 @@ def g_login(request):
                 elif user.is_staff == 1:
                     return redirect('main:admin_dashboard')
                 else:
-                    return redirect('main:seller')
+                    # return redirect('main:seller')
+                    return redirect('main:products')
             else:
                 messages.info(request, 'Username OR password is incorrect')
 
@@ -89,6 +160,29 @@ def logoutUser(request):
 
 def products(request):
     product = ProductsTable.objects.filter(status='APPROVED')
+
+    #Filter by product name
+    if request.method == 'POST':
+        product_name = request.POST.get('product_name', '')
+        if product_name:
+            product = product.filter(product_name__icontains=product_name)
+
+        #Filter by category
+        category = request.POST.get('category')
+        if category:
+            product = product.filter(category__icontains=category)
+
+        #Filtering by price range
+        min_price = request.POST.get('min_price', '')
+        max_price = request.POST.get('max_price', '')
+        if min_price and max_price:
+            product = product.filter(expected_price__range=(min_price, max_price))
+        elif min_price:
+            product = product.filter(expected_price__gte=min_price)
+        elif max_price:
+            product = product.filter(expected_price__lte=max_price)
+   
+
     return render(request, 'products.html', {'products': product, 'BASE_DIR': BASE_DIR})
 
 

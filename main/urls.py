@@ -8,6 +8,7 @@ urlpatterns = [
     path('', views.index, name='index'),
     path('login/', views.g_login, name='g_login'),
     path('sign_up/', views.g_sign_up, name='g_sign_up'),
+    path('match_otp/<str:id>/', views.match_otp, name='match_otp'),
     path('logout/', views.logoutUser, name='logout'),
     path('products/', views.products, name='products'),
     path('about-us/', views.aboutUs, name='aboutUs'),

@@ -19,6 +19,44 @@
         </nav>
     </div>
 
+    <div class="container mt-4 mb-5">
+        <form method="post" action="{% url 'main:products' %}">
+            {% csrf_token %}
+            <div class="row mb-4">
+                <label for="Filter">Filter Products:</label>
+                <div class="col-md-3">
+                    <input type="text" name="product_name" class="form-control" placeholder="Product Name" value="{{ request.GET.product_name}}">
+                </div>
+                <div class="col-md-3">
+                    <!-- <input type="text" name="category" class="form-control" placeholder="Category" value="{{ request.GET.category }}"> -->
+                    <select class="form-select" name="category">
+                        <option value="" selected disabled>All</option>
+                        <option value="Accessories" {% if request.GET.product_category == 'Accessories' %}selected{% endif %}>Accessories</option>
+                        <option value="Electronics" {% if request.GET.product_category == 'Electronics' %}selected{% endif %}>Electronics</option>
+                        <option value="Furniture" {% if request.GET.product_category == 'Furniture' %}selected{% endif %}>Furniture</option>
+                        <option value="Household Items" {% if request.GET.product_category == 'Household Items' %}selected{% endif %}>Household Items</option>
+                        <option value="Laptops" {% if request.GET.product_category == 'Laptops' %}selected{% endif %}>Laptops</option>
+                        <option value="Mobiles" {% if request.GET.product_category == 'Mobiles' %}selected{% endif %}>Mobiles</option>
+                        <option value="Shoes" {% if request.GET.product_category == 'Shoes' %}selected{% endif %}>Shoes</option>
+                        <option value="Vehicle" {% if request.GET.product_category == 'Vehicle' %}selected{% endif %}>Vehicle</option>
+                        <option value="Others" {% if request.GET.product_category == 'Others' %}selected{% endif %}>Others</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="min_price" class="form-control" placeholder="Min Price" value="{{ request.GET.min_price }}">
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="max_price" class="form-control" placeholder="Max Price" value="{{ request.GET.max_price }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <!-- <input type="reset" class="btn btn-secondary" value="Reset"> -->
+                    <button type="button" class="btn btn-primary" onclick="resetForm()">Reset</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
     <div class=" container mt-4 mb-5">
         <div class="row justify-content-center row-cols-md-2 m-0">
             {% if products %}
@@ -117,5 +155,15 @@
             {% endif %}
         </div>
     </div>
-
+    <script>
+        function resetForm() {
+            document.querySelector('form').reset();
+            document.querySelectorAll('input[type="text"]').forEach(input => input.value = '');
+            document.querySelector('select').selectedIndex = 0;
+        }
+    </script>
 {% endblock content %}
+
+
+
+

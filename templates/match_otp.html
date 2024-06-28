@@ -1,0 +1,18 @@
+{% extends 'base2.html' %}
+{% load static %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <h2>Enter OTP</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label for="otp" class="form-label">OTP</label>
+            <input type="text" name="otp" class="form-control" id="otp" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Verify OTP</button>
+    </form>
+    {% if msg %}
+        <div class="alert alert-danger mt-3">{{ msg }}</div>
+    {% endif %}
+</div>
+{% endblock %}
