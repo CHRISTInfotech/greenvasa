@@ -1,0 +1,297 @@
+{% extends "marketplace/base.html" %}
+{% block title %}How It Works & FAQ | GreenVasa{% endblock %}
+
+{% block content %}
+<section class="w-full bg-[#E8F5EC] py-4 md:py-5" aria-label="How GreenVasa Works">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+    <h1 class="mb-6 text-center font-heading text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">How GreenVasa Works</h1>
+    <p class="sr-only">A simple 4-step process designed for peer-to-peer transparency and security.</p>
+
+    <!-- Desktop (768px+): all 4 steps in one row -->
+    <div class="hidden md:grid md:grid-cols-4 gap-4 lg:gap-6 relative items-start">
+      <!-- Step 1 -->
+      <div class="hiw-step-item relative flex items-start gap-2.5" tabindex="0" aria-label="Step 1 Discover: Browse verified listings in your city and locality. Filter by category, budget, or item condition.">
+        <div class="absolute top-[18px] left-[18px] w-[calc(100%+1rem)] lg:w-[calc(100%+1.5rem)] border-t border-dashed border-[#86C9A0] pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white">
+          1
+        </div>
+        <div class="relative z-10 min-w-0 flex-1 bg-[#E8F5EC] pr-1">
+          <h3 class="text-[15px] font-bold leading-tight text-[#14532D]">Discover</h3>
+          <p class="hiw-step-desc mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#4B5563]" title="Browse verified listings in your city and locality. Filter by category, budget, or item condition.">Browse verified listings in your city and locality. Filter by category, budget, or item condition.</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="hiw-step-item relative flex items-start gap-2.5" tabindex="0" aria-label="Step 2 Connect: Sign in with your email to view the seller's verified number. Call or WhatsApp to discuss details.">
+        <div class="absolute top-[18px] left-[18px] w-[calc(100%+1rem)] lg:w-[calc(100%+1.5rem)] border-t border-dashed border-[#86C9A0] pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white">
+          2
+        </div>
+        <div class="relative z-10 min-w-0 flex-1 bg-[#E8F5EC] pr-1">
+          <h3 class="text-[15px] font-bold leading-tight text-[#14532D]">Connect</h3>
+          <p class="hiw-step-desc mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#4B5563]" title="Sign in with your email to view the seller's verified number. Call or WhatsApp to discuss details.">Sign in with your email to view the seller's verified number. Call or WhatsApp to discuss details.</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="hiw-step-item relative flex items-start gap-2.5" tabindex="0" aria-label="Step 3 Meet &amp; Inspect: Meet in daylight in a safe local public spot. Thoroughly inspect the item before any money changes hands.">
+        <div class="absolute top-[18px] left-[18px] w-[calc(100%+1rem)] lg:w-[calc(100%+1.5rem)] border-t border-dashed border-[#86C9A0] pointer-events-none" aria-hidden="true"></div>
+        <div class="relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white">
+          3
+        </div>
+        <div class="relative z-10 min-w-0 flex-1 bg-[#E8F5EC] pr-1">
+          <h3 class="text-[15px] font-bold leading-tight text-[#14532D]">Meet &amp; Inspect</h3>
+          <p class="hiw-step-desc mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#4B5563]" title="Meet in daylight in a safe local public spot. Thoroughly inspect the item before any money changes hands.">Meet in daylight in a safe local public spot. Thoroughly inspect the item before any money changes hands.</p>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="hiw-step-item relative flex items-start gap-2.5" tabindex="0" aria-label="Step 4 Settle Direct: Pay directly via cash or personal UPI. The seller marks the listing as Sold. Done!">
+        <div class="relative z-10 flex h-[36px] w-[36px] shrink-0 items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white">
+          4
+        </div>
+        <div class="relative z-10 min-w-0 flex-1 bg-[#E8F5EC]">
+          <h3 class="text-[15px] font-bold leading-tight text-[#14532D]">Settle Direct</h3>
+          <p class="hiw-step-desc mt-0.5 line-clamp-2 text-[13px] leading-snug text-[#4B5563]" title="Pay directly via cash or personal UPI. The seller marks the listing as Sold. Done!">Pay directly via cash or personal UPI. The seller marks the listing as Sold. Done!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile (below 768px): one row of 4 buttons + selected description -->
+    <div class="block md:hidden" id="hiw-mobile">
+      <div class="grid grid-cols-4 gap-2 text-center" role="group" aria-label="How GreenVasa Works steps">
+        <button type="button" class="hiw-step-btn flex flex-col items-center focus:outline-none" aria-pressed="true" data-step="0">
+          <span class="hiw-circle flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#14532D] text-sm font-bold text-white transition-colors duration-150" aria-hidden="true">1</span>
+          <span class="mt-1.5 line-clamp-2 text-[12px] font-bold leading-tight text-[#14532D]">Discover</span>
+          <span class="sr-only">Step 1: Browse verified listings in your city and locality. Filter by category, budget, or item condition.</span>
+        </button>
+        <button type="button" class="hiw-step-btn flex flex-col items-center focus:outline-none" aria-pressed="false" data-step="1">
+          <span class="hiw-circle flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white transition-colors duration-150" aria-hidden="true">2</span>
+          <span class="mt-1.5 line-clamp-2 text-[12px] font-bold leading-tight text-[#14532D]">Connect</span>
+          <span class="sr-only">Step 2: Sign in with your email to view the seller's verified number. Call or WhatsApp to discuss details.</span>
+        </button>
+        <button type="button" class="hiw-step-btn flex flex-col items-center focus:outline-none" aria-pressed="false" data-step="2">
+          <span class="hiw-circle flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white transition-colors duration-150" aria-hidden="true">3</span>
+          <span class="mt-1.5 line-clamp-2 text-[12px] font-bold leading-tight text-[#14532D]">Meet &amp; Inspect</span>
+          <span class="sr-only">Step 3: Meet in daylight in a safe local public spot. Thoroughly inspect the item before any money changes hands.</span>
+        </button>
+        <button type="button" class="hiw-step-btn flex flex-col items-center focus:outline-none" aria-pressed="false" data-step="3">
+          <span class="hiw-circle flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[#1E8E4E] text-sm font-bold text-white transition-colors duration-150" aria-hidden="true">4</span>
+          <span class="mt-1.5 line-clamp-2 text-[12px] font-bold leading-tight text-[#14532D]">Settle Direct</span>
+          <span class="sr-only">Step 4: Pay directly via cash or personal UPI. The seller marks the listing as Sold. Done!</span>
+        </button>
+      </div>
+
+      <div class="mt-3 flex min-h-[40px] items-center justify-center text-center">
+        <p id="hiw-mobile-desc" class="text-[13px] leading-snug text-[#4B5563] transition-opacity duration-150" aria-live="polite">
+          Browse verified listings in your city and locality. Filter by category, budget, or item condition.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Floating styled tooltip for truncated step descriptions -->
+<div id="hiw-tooltip" role="tooltip" aria-hidden="true" class="pointer-events-none fixed z-[9999] max-w-[280px] rounded-md bg-[#1F2937] px-2.5 py-1.5 text-center text-xs leading-snug text-white shadow-lg opacity-0 transition-opacity duration-150"></div>
+
+<script>
+  (function initHowItWorksMobile() {
+    var descriptions = [
+      "Browse verified listings in your city and locality. Filter by category, budget, or item condition.",
+      "Sign in with your email to view the seller's verified number. Call or WhatsApp to discuss details.",
+      "Meet in daylight in a safe local public spot. Thoroughly inspect the item before any money changes hands.",
+      "Pay directly via cash or personal UPI. The seller marks the listing as Sold. Done!"
+    ];
+
+    var root = document.getElementById('hiw-mobile');
+    if (!root) return;
+
+    var buttons = root.querySelectorAll('.hiw-step-btn');
+    var descEl = document.getElementById('hiw-mobile-desc');
+    var activeIndex = 0;
+
+    buttons.forEach(function(btn, idx) {
+      btn.addEventListener('click', function() {
+        if (idx === activeIndex) return;
+        activeIndex = idx;
+
+        buttons.forEach(function(b, i) {
+          var isCurrent = (i === idx);
+          b.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+          var circle = b.querySelector('.hiw-circle');
+          if (circle) {
+            if (isCurrent) {
+              circle.classList.remove('bg-[#1E8E4E]');
+              circle.classList.add('bg-[#14532D]');
+            } else {
+              circle.classList.remove('bg-[#14532D]');
+              circle.classList.add('bg-[#1E8E4E]');
+            }
+          }
+        });
+
+        if (descEl) {
+          descEl.style.opacity = '0';
+          setTimeout(function() {
+            descEl.textContent = descriptions[idx];
+            descEl.style.opacity = '1';
+          }, 150);
+        }
+      });
+    });
+  })();
+
+  (function initHowItWorksTooltip() {
+    function getTip() {
+      var t = document.getElementById('hiw-tooltip');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'hiw-tooltip';
+        t.setAttribute('role', 'tooltip');
+        t.setAttribute('aria-hidden', 'true');
+        t.className = 'pointer-events-none fixed z-[9999] max-w-[280px] rounded-md bg-[#1F2937] px-2.5 py-1.5 text-center text-xs leading-snug text-white shadow-lg opacity-0 transition-opacity duration-150';
+        document.body.appendChild(t);
+      } else if (t.parentElement !== document.body) {
+        document.body.appendChild(t);
+      }
+      return t;
+    }
+
+    var activeEl = null;
+
+    function isTruncated(el) {
+      if (!el) return false;
+      return (el.scrollHeight > el.clientHeight + 1) || (el.scrollWidth > el.clientWidth + 1);
+    }
+
+    function updateAll() {
+      document.querySelectorAll('.hiw-step-desc').forEach(function(desc) {
+        desc.dataset.truncated = isTruncated(desc) ? 'true' : 'false';
+      });
+    }
+
+    function position(target, tip) {
+      if (!target || !tip) return;
+      var r = target.getBoundingClientRect();
+      var tw = tip.offsetWidth;
+      var th = tip.offsetHeight;
+      var pad = 8;
+      var left = r.left + (r.width - tw) / 2;
+      if (left < pad) left = pad;
+      else if (left + tw > window.innerWidth - pad) left = window.innerWidth - pad - tw;
+      var top = r.top - th - 6;
+      if (top < pad) top = r.bottom + 6;
+      tip.style.left = Math.round(left) + 'px';
+      tip.style.top = Math.round(top) + 'px';
+    }
+
+    function show(el) {
+      var desc = el.classList.contains('hiw-step-desc') ? el : el.querySelector('.hiw-step-desc');
+      if (!desc) return;
+      if (!isTruncated(desc) && desc.dataset.truncated !== 'true') return;
+      var text = desc.getAttribute('title') || desc.dataset.fullText || desc.textContent.trim();
+      if (!text) return;
+      var tip = getTip();
+      tip.textContent = text;
+      activeEl = desc;
+      if (desc.getAttribute('title')) {
+        desc.dataset.fullText = desc.getAttribute('title');
+        desc.removeAttribute('title');
+      }
+      position(desc, tip);
+      tip.style.opacity = '1';
+    }
+
+    function hide(el) {
+      if (activeEl) {
+        if (activeEl.dataset.fullText) {
+          activeEl.setAttribute('title', activeEl.dataset.fullText);
+        }
+        activeEl = null;
+        var tip = document.getElementById('hiw-tooltip');
+        if (tip) tip.style.opacity = '0';
+      }
+    }
+
+    document.addEventListener('mouseover', function(e) {
+      var item = e.target.closest && e.target.closest('.hiw-step-item, .hiw-step-desc');
+      if (item) show(item);
+    });
+
+    document.addEventListener('mouseout', function(e) {
+      var item = e.target.closest && e.target.closest('.hiw-step-item, .hiw-step-desc');
+      if (item && (!e.relatedTarget || !item.contains(e.relatedTarget))) hide(item);
+    });
+
+    document.addEventListener('focusin', function(e) {
+      var item = e.target.closest && e.target.closest('.hiw-step-item, .hiw-step-desc');
+      if (item) show(item);
+    });
+
+    document.addEventListener('focusout', function(e) {
+      var item = e.target.closest && e.target.closest('.hiw-step-item, .hiw-step-desc');
+      if (item && (!e.relatedTarget || !item.contains(e.relatedTarget))) hide(item);
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') hide();
+    });
+
+    window.addEventListener('scroll', function() {
+      if (activeEl) position(activeEl, document.getElementById('hiw-tooltip'));
+    }, { passive: true, capture: true });
+
+    window.addEventListener('resize', function() {
+      updateAll();
+      if (activeEl) position(activeEl, document.getElementById('hiw-tooltip'));
+    });
+
+    window.addEventListener('load', updateAll);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(updateAll);
+    }
+
+    updateAll();
+    getTip();
+  })();
+</script>
+
+<!-- FAQ Section -->
+<section class="mx-auto max-w-6xl px-4 pt-4 pb-6 sm:px-6 sm:pt-5 sm:pb-8 lg:px-8" aria-labelledby="faq-title">
+  <div class="mb-3 text-center sm:text-left">
+    <h2 id="faq-title" class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Frequently Asked Questions</h2>
+    <p class="mt-1 text-sm text-slate-500">Quick answers about buying and selling safely on GreenVasa.</p>
+  </div>
+  <div class="grid gap-2.5 sm:grid-cols-2 lg:gap-3">
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">Is listing items on GreenVasa free?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">Yes. There are no listing fees or commissions on transactions.</p>
+    </details>
+
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">How many photos can I add, and what does the new-account limit count?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">Each listing can include up to 5 photos. New accounts can post up to {{ new_seller_listing_limit }} listings during their first {{ new_seller_window_days }} days. The limit counts listings, not photos, so several photos on one listing still count as one post.</p>
+    </details>
+
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">Does GreenVasa offer online payments or escrow?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">No. GreenVasa does not process payments, collect deposits, or provide escrow. Never send advance payments; inspect the item in person first.</p>
+    </details>
+
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">How do vehicle transactions and RTO paperwork work?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">GreenVasa helps you find a vehicle. Buyers and sellers handle the RTO transfer, NOCs, road tax, insurance, and PUC paperwork directly.</p>
+    </details>
+
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">Why do I need to verify my mobile number?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">A verified mobile number helps neighbours connect and lets us reduce spam and abuse.</p>
+    </details>
+
+    <details open class="how-it-works-faq rounded-xl border p-3 sm:p-4">
+      <summary class="cursor-pointer font-bold text-slate-900">How do I report suspicious listings or abusive users?</summary>
+      <p class="mt-2 text-sm leading-5 text-slate-600">Use the Report button on a listing or profile. Our moderation team reviews reports and can hide listings or block fraudulent phone numbers.</p>
+    </details>
+  </div>
+</section>
+{% endblock %}

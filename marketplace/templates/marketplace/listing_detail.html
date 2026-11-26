@@ -1,0 +1,159 @@
+{% extends "marketplace/base.html" %}
+{% load icons static %}
+{% block title %}{{ listing.title }} {% if listing.price == 0 %}for free{% else %}for ₹{{ listing.price }}{% endif %} in {{ listing.city.name }} | GreenVasa{% endblock %}
+{% block content %}
+<nav class="mb-5 text-sm text-slate-500" aria-label="Breadcrumb"><a class="hover:text-emerald-700" href="{% url 'city_home' city_slug=listing.city.slug %}">{{ listing.city.name }}</a><span class="px-2">/</span><a class="hover:text-emerald-700" href="{% url 'category_listings' city_slug=listing.city.slug category_slug=listing.category.slug %}#listing-results">{{ listing.category.name }}</a><span class="px-2">/</span><span aria-current="page">{{ listing.title }}</span></nav>
+<div class="grid gap-7 md:grid-cols-[1.4fr_1fr]">
+  <section>
+    <div class="overflow-hidden rounded-3xl bg-stone-100">
+      {% with photos=listing.images.all first_photo=listing.images.all|first %}
+        {% if first_photo %}
+          {% if listing.images.count > 1 %}
+            <div id="listing-photo-carousel" class="carousel slide gv-listing-carousel" data-bs-touch="true">
+              <div class="carousel-inner">
+                {% for photo in photos %}
+                  <div class="carousel-item{% if forloop.first %} active{% endif %}">
+                    <img src="{{ photo.image.url }}" alt="{{ listing.title }} photo {{ forloop.counter }}" class="aspect-[4/3] w-full object-cover">
+                  </div>
+                {% endfor %}
+              </div>
+              <button class="carousel-control-prev" type="button" data-bs-target="#listing-photo-carousel" data-bs-slide="prev" aria-label="Previous photo"><span class="gv-listing-carousel__arrow" aria-hidden="true">&#8249;</span></button>
+              <button class="carousel-control-next" type="button" data-bs-target="#listing-photo-carousel" data-bs-slide="next" aria-label="Next photo"><span class="gv-listing-carousel__arrow" aria-hidden="true">&#8250;</span></button>
+            </div>
+          {% else %}
+            <img src="{{ first_photo.image.url }}" alt="{{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% endif %}
+        {% else %}
+          {% if listing.category.slug == "vehicles" %}
+            <img src="{% static 'images/listing-placeholders/vehicles.svg' %}" alt="Vehicle category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "electronics" %}
+            <img src="{% static 'images/listing-placeholders/electronics.svg' %}" alt="Electronics category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "appliances" %}
+            <img src="{% static 'images/listing-placeholders/appliances.svg' %}" alt="Appliance category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "furniture" %}
+            <img src="{% static 'images/listing-placeholders/furniture.svg' %}" alt="Furniture category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "fashion-accessories" %}
+            <img src="{% static 'images/listing-placeholders/fashion-accessories.svg' %}" alt="Fashion and accessories category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "pets" %}
+            <img src="{% static 'images/listing-placeholders/pets.svg' %}" alt="Pet supplies category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "free" %}
+            <img src="{% static 'images/listing-placeholders/free.svg' %}" alt="Free giveaway category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "wanted" %}
+            <img src="{% static 'images/listing-placeholders/wanted.svg' %}" alt="Wanted listing category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "services" %}
+            <img src="{% static 'images/listing-placeholders/services.svg' %}" alt="Services category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% elif listing.category.slug == "others" %}
+            <img src="{% static 'images/listing-placeholders/others.svg' %}" alt="Other items category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% else %}
+            <img src="{% static 'images/listing-placeholders/general.svg' %}" alt="Product category illustration for {{ listing.title }}" class="aspect-[4/3] w-full object-cover">
+          {% endif %}
+          <p class="bg-stone-100 px-4 py-2 text-center text-xs font-medium text-slate-500">Category illustration · upload actual product photos when available</p>
+        {% endif %}
+      {% endwith %}
+    </div>
+    {% if listing.images.count > 1 %}
+      <div class="carousel-indicators mt-3 grid grid-cols-4 gap-2">{% for photo in listing.images.all %}<button type="button" class="gv-listing-carousel__thumbnail{% if forloop.first %} active{% endif %}" data-bs-target="#listing-photo-carousel" data-bs-slide-to="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}"><img src="{{ photo.image.url }}" alt="" class="aspect-square w-full rounded-xl object-cover"></button>{% endfor %}</div>
+    {% endif %}
+  </section>
+  <section>
+    <p class="text-sm font-semibold text-emerald-700">{{ listing.category.name }}{% if listing.category.slug != "pets" and listing.category.slug != "services" and listing.category.slug != "wanted" and listing.condition %} · {{ listing.get_condition_display }}{% endif %}{% if listing.status == "sold" %} <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-bold text-white">{% icon "check" "0.9rem" %} Sold</span>{% endif %}</p>
+    <h1 class="mt-2 text-3xl font-extrabold leading-tight text-slate-900">{{ listing.title }}</h1>
+    <p class="mt-4 text-3xl font-extrabold text-emerald-800">{% if listing.category.slug == "wanted" and listing.price == 0 %}Budget flexible{% elif listing.category.slug == "pets" and listing.price == 0 %}No adoption fee{% elif listing.category.slug == "services" and listing.price == 0 %}Free service{% elif listing.price == 0 %}Free{% else %}₹{{ listing.price }}{% endif %}</p>
+    {% if listing.category.slug == "pets" %}<p class="text-sm text-slate-500">Adoption / rehoming fee</p>{% elif listing.category.slug == "services" %}<p class="text-sm text-slate-500">Service fee</p>{% elif listing.category.slug == "wanted" %}<p class="text-sm text-slate-500">Budget / offer</p>{% endif %}
+    <p class="mt-2 text-sm text-slate-500">Listed {{ listing.created_at|date:"j F Y" }} in {{ listing.city.name }}</p>
+    {% if listing.area %}<p class="mt-1 flex items-center gap-1 text-sm text-slate-500"><span style="color:#047857">{% icon "pin" "1.1rem" %}</span> {{ listing.area }}</p>{% endif %}
+    {% if listing.category.slug == "vehicles" %}
+      <div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-emerald-50 p-4 text-sm">
+        <p><span class="text-slate-500">Brand & model</span><br><strong>{{ listing.vehicle_brand }} {{ listing.vehicle_model }}</strong></p>
+        <p><span class="text-slate-500">Year</span><br><strong>{{ listing.vehicle_year }}</strong></p>
+        <p><span class="text-slate-500">Kilometres</span><br><strong>{{ listing.vehicle_km_driven }} km</strong></p>
+        <p><span class="text-slate-500">Fuel</span><br><strong>{{ listing.get_vehicle_fuel_type_display }}</strong></p>
+        <p><span class="text-slate-500">Owners</span><br><strong>{{ listing.vehicle_owners }}</strong></p>
+      </div>
+    {% elif listing.category.slug == "wanted" and listing.condition %}
+      <p class="mt-2 text-sm text-slate-600">Preferred condition: {{ listing.get_condition_display }}</p>
+    {% elif listing.item_brand or listing.item_age or listing.item_warranty %}
+      <div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-emerald-50 p-4 text-sm">
+        {% if listing.item_brand %}<p><span class="text-slate-500">Brand</span><br><strong>{{ listing.item_brand }}</strong></p>{% endif %}
+        {% if listing.item_age %}<p><span class="text-slate-500">Age</span><br><strong>{{ listing.item_age }}</strong></p>{% endif %}
+        {% if listing.item_warranty %}<p><span class="text-slate-500">Warranty</span><br><strong>{{ listing.item_warranty }}</strong></p>{% endif %}
+      </div>
+    {% endif %}
+    {% if listing.details.all %}
+      <div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl bg-slate-50 p-4 text-sm">
+        {% for d in listing.details.all %}<p><span class="text-slate-500">{{ d.label }}</span><br><strong>{{ d.value }}</strong></p>{% endfor %}
+      </div>
+    {% endif %}
+    <div class="my-6 border-t border-stone-200"></div>
+    <h2 class="font-bold text-slate-900">About this item</h2>
+    <p class="mt-2 whitespace-pre-line leading-7 text-slate-600">{{ listing.description }}</p>
+    <div class="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 font-semibold text-amber-950">
+      {% if listing.category.slug == "pets" %}Meet the pet and confirm their care needs before agreeing to rehome. Never pay in advance.{% elif listing.category.slug == "services" %}Check the provider’s experience and agree on the service and fee before work begins.{% else %}Never pay in advance. Pay only after you inspect the item.{% endif %}
+    </div>
+    <div class="mt-3 rounded-2xl border border-stone-200 bg-white p-4">
+      <p class="text-sm text-slate-500">Listed by</p>
+      <div class="mt-1 flex flex-wrap items-center gap-2">
+        <a href="{% url 'seller_public_profile' seller_id=listing.seller_id %}" class="inline-flex items-center gap-1.5 font-bold text-slate-900 hover:text-emerald-700"><span style="color:#64748b">{% icon "user" "1.15rem" %}</span>{{ listing.seller.name|default:"GreenVasa neighbour" }}</a>
+        {% if listing.seller.verified_resident %}<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800" title="Confirmed by GreenVasa as a local resident"><span style="color:#059669">{% icon "check-circle" "1rem" solid=True %}</span>Verified Resident</span>{% endif %}
+      </div>
+      {% if listing.status == "sold" %}
+        <p class="mt-3 rounded-xl bg-red-50 px-3 py-2 font-bold text-red-700">This item has been sold.</p>
+      {% elif can_contact %}
+        <p class="mt-1 text-sm text-slate-600">{{ listing.seller.phone }}</p>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <form method="post" action="{% url 'contact_listing' listing_id=listing.pk method='phone' %}" class="min-w-[8.5rem] flex-1">{% csrf_token %}<button class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-emerald-700 px-4 py-3 text-center font-bold text-emerald-800 hover:bg-emerald-50">{% icon "phone" "1.2rem" %} Call seller</button></form>
+          <form method="post" action="{% url 'contact_listing' listing_id=listing.pk method='whatsapp' %}" class="min-w-[8.5rem] flex-1">{% csrf_token %}<button class="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-emerald-700 px-3 py-3 text-center font-bold text-white hover:bg-emerald-800">{% icon "whatsapp" "1.2rem" %} WhatsApp</button></form>
+        </div>
+        {% if user.is_authenticated and user.pk == listing.seller.user_id %}
+          <div class="mt-3 rounded-xl border border-emerald-200 bg-[#E8F5EC] p-3 text-xs text-[#14532D]">
+            <p class="font-bold flex items-center gap-1.5"><span>ℹ</span> <span>Your contact details are visible to neighbours</span></p>
+            <p class="mt-0.5 text-[#4B5563]">Logged-in community members can view your phone number to call or WhatsApp you about this listing.</p>
+          </div>
+        {% endif %}
+      {% elif user.is_authenticated and not user_has_consented %}
+        <div class="mt-4 rounded-xl border border-amber-200 bg-[#FEF3C7] p-3 text-sm text-amber-950">
+          <p class="font-bold text-[#14532D]">Accept Privacy Policy to contact seller</p>
+          <p class="text-xs text-slate-600 mt-1">Contact details are only visible to neighbours who have accepted the Privacy Policy.</p>
+          <form method="post" action="{% url 'profile_setup' %}" class="mt-2.5">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="accept_privacy">
+            <button type="submit" class="rounded-lg bg-[#14532D] px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-800 transition cursor-pointer">
+              Accept Privacy Policy
+            </button>
+          </form>
+        </div>
+      {% elif not user.is_authenticated %}
+        <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="mt-4 block rounded-xl bg-emerald-700 px-4 py-3 text-center font-bold text-white hover:bg-emerald-800">Log in to contact seller</a>
+      {% endif %}
+      <p class="mt-3 text-xs leading-5 text-slate-500">GreenVasa only connects buyers and sellers. Meet in a public place, inspect the item and verify documents before paying. GreenVasa never asks you to pay to secure a listing.</p>
+      {% if user.is_authenticated and listing.status == "active" %}
+        <a href="{% url 'report_listing' listing_id=listing.pk %}"         class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-red-700 underline">{% icon "flag" "1.05rem" %} Report this listing</a>
+      {% else %}
+                <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-red-700 underline">{% icon "flag" "1.05rem" %} Log in to report</a>
+      {% endif %}
+    </div>
+    {% if listing.category.slug == "vehicles" %}
+      <aside class="mt-4 rounded-2xl border border-emerald-100 bg-white p-4">
+        <h2 class="font-bold text-slate-900">Vehicle RTO transfer checklist</h2>
+        <ul class="mt-2 list-inside list-disc space-y-1 text-sm text-slate-600">
+          <li>Check the original Registration Certificate (RC).</li>
+          <li>Confirm valid vehicle insurance.</li>
+          <li>Check the latest Pollution Under Control (PUC) certificate.</li>
+          <li>Complete and submit Forms 29 and 30 for ownership transfer.</li>
+        </ul>
+        <a href="https://parivahan.gov.in/parivahan/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-bold text-emerald-800 underline">Visit the Parivahan website</a>
+      </aside>
+    {% endif %}
+    <div class="mt-3 flex gap-2">
+      {% if user.is_authenticated %}
+        <form method="post" style="flex:0 0 4.5rem" action="{% url 'toggle_favorite' listing_id=listing.pk %}">{% csrf_token %}<button aria-label="{% if is_favorite %}Remove from favourites{% else %}Add to favourites{% endif %}" title="{% if is_favorite %}Remove from favourites{% else %}Add to favourites{% endif %}" class="w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 leading-none" style="{% if is_favorite %}color:#dc2626{% else %}color:#64748b{% endif %}">{% if is_favorite %}{% icon "heart" "1.6rem" solid=True %}{% else %}{% icon "heart" "1.6rem" %}{% endif %}</button></form>
+      {% endif %}
+              <a href="https://wa.me/?text={{ share_url|urlencode }}" target="_blank" rel="noopener noreferrer" class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-3 py-3 text-center font-semibold text-slate-700">{% icon "whatsapp" "1.2rem" %} Share on WhatsApp</a>
+    </div>
+  </section>
+</div>
+{% if listing.images.count > 1 %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+{% endif %}
+{% endblock %}
+

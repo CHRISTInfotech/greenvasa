@@ -1,0 +1,320 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Catalog Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Catalog Management</h4>
+    <p class="text-muted small mb-0">Manage marketplace categories, enabled cities, and residential areas without needing code changes.</p>
+  </div>
+</div>
+
+<!-- Tabs for Categories, Cities, Areas -->
+<ul class="nav nav-pills mb-4" id="catalogTab" role="tablist">
+  <li class="nav-item" role="presentation">
+    <button class="nav-link active" id="categories-tab" data-bs-toggle="pill" data-bs-target="#categories-pane" type="button" role="tab">
+      <i class="bi bi-tags-fill me-1"></i> Categories ({{ categories.count }})
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="cities-tab" data-bs-toggle="pill" data-bs-target="#cities-pane" type="button" role="tab">
+      <i class="bi bi-building me-1"></i> Cities ({{ cities.count }})
+    </button>
+  </li>
+  <li class="nav-item" role="presentation">
+    <button class="nav-link" id="areas-tab" data-bs-toggle="pill" data-bs-target="#areas-pane" type="button" role="tab">
+      <i class="bi bi-geo-alt-fill me-1"></i> Areas & Bulk Add ({{ areas.count }})
+    </button>
+  </li>
+</ul>
+
+<div class="tab-content" id="catalogTabContent">
+  <!-- PANE 1: CATEGORIES -->
+  <div class="tab-pane fade show active" id="categories-pane" role="tabpanel">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-1 text-primary"></i> Add New Category</h6>
+          </div>
+          <div class="card-body">
+            {% if request.user.is_superuser %}
+              <form method="post" action="{% url 'dashboard_catalog_action' 'category' 'add' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Category Name</label>
+                  <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Bicycles & Sports" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Slug (Optional)</label>
+                  <input type="text" name="slug" class="form-control form-control-sm" placeholder="bicycles-sports">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Icon Emoji</label>
+                  <input type="text" name="icon" class="form-control form-control-sm" value="🛍️" maxlength="8">
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary w-100">Create Category</button>
+              </form>
+            {% else %}
+              <p class="small text-muted mb-0">Category creation is restricted to Superadmins.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="dashboard-table">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Slug</th>
+                <th>Listings</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for cat in categories %}
+                <tr>
+                  <td>
+                    <span class="fs-5 me-2">{{ cat.icon }}</span>
+                    <strong class="text-dark">{{ cat.name }}</strong>
+                  </td>
+                  <td><code>{{ cat.slug }}</code></td>
+                  <td><span class="badge bg-secondary">{{ cat.listing_count }}</span></td>
+                  <td>
+                    {% if cat.is_active %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Disabled</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if request.user.is_superuser %}
+                      <form method="post" action="{% url 'dashboard_catalog_action' 'category' 'toggle' %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                        <button type="submit" class="btn btn-xs btn-outline-secondary py-0 px-2" title="Toggle active status">
+                          {% if cat.is_active %}Disable{% else %}Enable{% endif %}
+                        </button>
+                      </form>
+                      <form method="post" action="{% url 'dashboard_catalog_action' 'category' 'delete' %}" class="d-inline ms-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="category_id" value="{{ cat.pk }}">
+                        <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" data-confirm="Delete category '{{ cat.name }}'?" title="Delete category">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted small">Superadmin only</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted">No categories defined yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 2: CITIES -->
+  <div class="tab-pane fade" id="cities-pane" role="tabpanel">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-1 text-primary"></i> Add New City</h6>
+          </div>
+          <div class="card-body">
+            {% if request.user.is_superuser %}
+              <form method="post" action="{% url 'dashboard_catalog_action' 'city' 'add' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">City Name</label>
+                  <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Pune, Lonavala" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Slug (Optional)</label>
+                  <input type="text" name="slug" class="form-control form-control-sm" placeholder="e.g. pune">
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary w-100">Add City</button>
+              </form>
+            {% else %}
+              <p class="small text-muted mb-0">City management is restricted to Superadmins.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="dashboard-table">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>City Name</th>
+                <th>Slug</th>
+                <th>Areas Count</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in cities %}
+                <tr>
+                  <td><strong class="text-dark">{{ c.name }}</strong></td>
+                  <td><code>{{ c.slug }}</code></td>
+                  <td><span class="badge bg-secondary">{{ c.areas.count }}</span></td>
+                  <td>
+                    {% if c.is_active %}
+                      <span class="badge bg-success">Active</span>
+                    {% else %}
+                      <span class="badge bg-secondary">Disabled</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if request.user.is_superuser %}
+                      <form method="post" action="{% url 'dashboard_catalog_action' 'city' 'toggle' %}" class="d-inline">
+                        {% csrf_token %}
+                        <input type="hidden" name="city_id" value="{{ c.pk }}">
+                        <button type="submit" class="btn btn-xs btn-outline-secondary py-0 px-2">
+                          {% if c.is_active %}Disable{% else %}Enable{% endif %}
+                        </button>
+                      </form>
+                      <form method="post" action="{% url 'dashboard_catalog_action' 'city' 'delete' %}" class="d-inline ms-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="city_id" value="{{ c.pk }}">
+                        <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" data-confirm="Delete city '{{ c.name }}'?">
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted small">Superadmin only</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted">No cities registered.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANE 3: AREAS & BULK ADD -->
+  <div class="tab-pane fade" id="areas-pane" role="tabpanel">
+    <div class="row g-4">
+      <!-- Forms: Single Area & Bulk Add -->
+      <div class="col-lg-5">
+        <!-- Bulk Add Areas Card -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-cloud-arrow-up text-success me-1"></i> Bulk Add Areas</h6>
+          </div>
+          <div class="card-body">
+            <form method="post" action="{% url 'dashboard_catalog_action' 'area' 'bulk-add' %}">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Target City</label>
+                <select name="city_id" class="form-select form-select-sm" required>
+                  {% for c in cities %}
+                    <option value="{{ c.pk }}" {% if selected_city_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Area Names</label>
+                <textarea name="areas_text" class="form-control form-control-sm" rows="5" placeholder="Paste areas separated by commas, semicolons, or new lines. E.g.:&#10;Portofino Street&#10;Hill View Sector&#10;Lake Promenade&#10;Valley Village" required></textarea>
+                <div class="form-text small">Duplicates within the city will automatically be skipped.</div>
+              </div>
+              <button type="submit" class="btn btn-sm btn-success w-100">Bulk Add Areas</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Single Add Area -->
+        <div class="card border-0 shadow-sm">
+          <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-bold"><i class="bi bi-plus-circle me-1 text-primary"></i> Add Single Area</h6>
+          </div>
+          <div class="card-body">
+            <form method="post" action="{% url 'dashboard_catalog_action' 'area' 'add' %}">
+              {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">City</label>
+                <select name="city_id" class="form-select form-select-sm" required>
+                  {% for c in cities %}
+                    <option value="{{ c.pk }}" {% if selected_city_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Area Name</label>
+                <input type="text" name="name" class="form-control form-control-sm" placeholder="e.g. Dasve Promenade" required>
+              </div>
+              <button type="submit" class="btn btn-sm btn-primary w-100">Add Area</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Areas List -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm mb-3">
+          <div class="card-body p-2">
+            <form method="get" class="d-flex align-items-center gap-2">
+              <span class="small fw-semibold text-muted text-nowrap">Filter City:</span>
+              <select name="city_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Cities</option>
+                {% for c in cities %}
+                  <option value="{{ c.pk }}" {% if selected_city_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+              </select>
+              {% if selected_city_id %}
+                <a href="{% url 'dashboard_catalog' %}" class="btn btn-sm btn-outline-secondary">Reset</a>
+              {% endif %}
+            </form>
+          </div>
+        </div>
+
+        <div class="dashboard-table">
+          <table class="table table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Area Name</th>
+                <th>City</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in areas %}
+                <tr>
+                  <td><strong class="text-dark">{{ a.name }}</strong></td>
+                  <td><span class="badge bg-secondary">{{ a.city.name }}</span></td>
+                  <td class="text-end">
+                    <form method="post" action="{% url 'dashboard_catalog_action' 'area' 'delete' %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="area_id" value="{{ a.pk }}">
+                      <button type="submit" class="btn btn-xs btn-outline-danger py-0 px-2" data-confirm="Delete area '{{ a.name }}'?" title="Delete Area">
+                        <i class="bi bi-trash"></i>
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="3" class="text-center py-4 text-muted">No areas found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

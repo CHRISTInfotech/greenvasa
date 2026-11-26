@@ -1,0 +1,18 @@
+{% extends "marketplace/base.html" %}
+{% load icons %}
+{% block title %}{{ seller.name|default:"GreenVasa neighbour" }} | GreenVasa{% endblock %}
+{% block content %}
+<section class="rounded-3xl bg-emerald-800 px-5 py-7 text-white sm:px-9">
+  <p class="text-sm font-bold uppercase tracking-wide text-emerald-200">Neighbour profile</p>
+  <h1 class="mt-1 flex flex-wrap items-center gap-2 text-3xl font-extrabold">{% icon "user" "1.9rem" %} {{ seller.name|default:"GreenVasa neighbour" }}{% if seller.verified_resident %}<span class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-sm font-bold text-emerald-800"><span style="color:#059669">{% icon "check-circle" "1.15rem" solid=True %}</span>Verified Resident</span>{% endif %}</h1>
+  {% if seller.city %}<p class="mt-2 flex items-center gap-1 text-emerald-100">{% icon "pin" "1.1rem" %} {{ seller.city.name }}, {{ seller.city.state }}</p>{% endif %}
+  <div class="mt-4">
+    {% if user.is_authenticated %}
+      {% if user.pk != seller.user_id %}<a href="{% url 'report_seller' seller_id=seller.pk %}" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-red-700">{% icon "flag" "1.1rem" %} Report this seller</a>{% endif %}
+    {% else %}
+      <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-red-700">{% icon "flag" "1.1rem" %} Log in to report this seller</a>
+    {% endif %}
+  </div>
+</section>
+{% include "marketplace/listing_grid.html" %}
+{% endblock %}

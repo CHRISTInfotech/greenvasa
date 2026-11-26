@@ -1,0 +1,12 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Favourites | GreenVasa
+{% endblock %}
+{% block content %}
+<div class="account-compact-page">
+
+{% if listings %}{% include "marketplace/listing_grid.html" %}{% else %}<div class="mt-5 rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-12 text-center"><p class="font-bold">No saved listings yet</p><p class="mt-1 text-sm text-slate-500">Tap the heart on an item to keep it here.</p><a href="{% url 'home' %}" class="mt-4 inline-block font-bold text-emerald-700">Browse listings</a></div>{% endif %}
+</div>
+{% endblock %}
+
+
+

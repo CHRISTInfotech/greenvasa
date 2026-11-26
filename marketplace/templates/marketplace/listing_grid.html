@@ -1,0 +1,111 @@
+<section id="listing-results" class="mt-6 lg:mt-8">{% load icons static %}
+  <div class="mb-4 flex items-end justify-between">
+    <div>{% if request.resolver_match.url_name != "favorites" %}<h2 id="listing-heading" class="font-heading text-xl font-extrabold text-slate-900">{% if active_category %}{{ active_category.name }}{% elif page_title %}{{ page_title }}{% elif city and page_obj.number == 3 %}Newer{% elif city and page_obj.number == 4 %}Older{% elif city %}Fresh in {{ city.name }}{% else %}Fresh listings{% endif %}</h2>{% endif %}<p class="mt-1 text-sm text-slate-500">{{ page_obj.paginator.count }} items{% if city %} in {{ city.name }}{% endif %}</p></div>
+  </div>
+  {% if listings %}
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
+      {% for listing in listings %}
+        <article class="listing-card{% if listing.status == 'sold' %} listing-card--sold{% endif %} group relative rounded-xl border border-stone-200 bg-white shadow-sm">
+          {% if listing.status == "active" and user.is_authenticated %}
+            <form method="post" action="{% url 'toggle_favorite' listing_id=listing.pk %}" hx-post="{% url 'toggle_favorite' listing_id=listing.pk %}" hx-target="this" hx-swap="outerHTML" class="listing-card-favorite absolute right-2 top-2 z-10" data-listing-favorite="{{ listing.pk }}">
+              {% csrf_token %}
+              <button aria-label="{% if listing.pk in favorite_ids %}Remove from favourites{% else %}Add to favourites{% endif %}" class="listing-card-heart grid h-10 w-10 place-items-center rounded-full bg-white/95 shadow" style="{% if listing.pk in favorite_ids %}color:#DC2626{% else %}color:#64748b{% endif %}" data-favorite="{% if listing.pk in favorite_ids %}true{% else %}false{% endif %}">{% if listing.pk in favorite_ids %}{% icon "heart" "1.35rem" solid=True %}{% else %}{% icon "heart" "1.35rem" %}{% endif %}</button>
+            </form>
+          {% elif listing.status == "active" %}
+            <a href="{% url 'login' %}?next={{ listing.get_absolute_url|urlencode }}" aria-label="Log in to save {{ listing.title }}" class="absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/95 text-slate-500 shadow transition hover:scale-105 hover:text-red-600">{% icon "heart" "1.3rem" %}</a>
+          {% endif %}
+            <div class="listing-card-photo-gallery relative aspect-[4/3] overflow-hidden rounded-t-xl bg-stone-100">
+              {% with photos=listing.images.all %}
+                {% if photos %}
+                  <div class="listing-card-photo-track" data-listing-photo-track tabindex="0" role="region" aria-label="Photos of {{ listing.title }}. Swipe horizontally to see each photo.">
+                    {% for photo in photos %}
+                    {% if forloop.counter0|divisibleby:2 %}<div class="listing-card-photo-page{% if forloop.last %} listing-card-photo-page--single{% endif %}">{% endif %}
+                      <a href="{{ listing.get_absolute_url }}" class="listing-card-photo-slide" aria-label="View {{ listing.title }} photo {{ forloop.counter }}">
+                        <img src="{{ photo.image.url }}" alt="{{ listing.title }} photo {{ forloop.counter }} of {{ photos|length }}" class="h-full w-full object-cover" loading="lazy">
+                      </a>
+                    {% if forloop.counter|divisibleby:2 or forloop.last %}</div>{% endif %}
+                  {% endfor %}
+                  </div>
+                  {% if photos|length > 1 %}<span class="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-slate-600">Swipe - {{ photos|length }} photos</span>{% endif %}
+                {% else %}
+                  {% if listing.category.slug == "vehicles" %}
+                    <img src="{% static 'images/listing-placeholders/vehicles.svg' %}" alt="Vehicle category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "electronics" %}
+                    <img src="{% static 'images/listing-placeholders/electronics.svg' %}" alt="Electronics category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "appliances" %}
+                    <img src="{% static 'images/listing-placeholders/appliances.svg' %}" alt="Appliance category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "furniture" %}
+                    <img src="{% static 'images/listing-placeholders/furniture.svg' %}" alt="Furniture category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "fashion-accessories" %}
+                    <img src="{% static 'images/listing-placeholders/fashion-accessories.svg' %}" alt="Fashion and accessories category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "pets" %}
+                    <img src="{% static 'images/listing-placeholders/pets.svg' %}" alt="Pet supplies category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "free" %}
+                    <img src="{% static 'images/listing-placeholders/free.svg' %}" alt="Free giveaway category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "wanted" %}
+                    <img src="{% static 'images/listing-placeholders/wanted.svg' %}" alt="Wanted listing category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "services" %}
+                    <img src="{% static 'images/listing-placeholders/services.svg' %}" alt="Services category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% elif listing.category.slug == "others" %}
+                    <img src="{% static 'images/listing-placeholders/others.svg' %}" alt="Other items category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% else %}
+                    <img src="{% static 'images/listing-placeholders/general.svg' %}" alt="Product category illustration for {{ listing.title }}" class="h-full w-full object-cover" loading="lazy">
+                  {% endif %}
+                  <span class="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-slate-600">Category illustration</span>
+                {% endif %}
+              {% endwith %}
+              <div class="absolute bottom-2 left-2 flex flex-wrap gap-1.5">
+                {% if listing.price == 0 %}<span class="listing-badge bg-emerald-50 text-emerald-800">Giveaway</span>{% endif %}
+                {% if listing.seller.verified_resident %}<span class="listing-badge bg-white text-emerald-800">{% icon "check-circle" "0.85rem" solid=True %}Verified</span>{% endif %}
+                {% if listing.price_dropped %}<span class="listing-badge bg-amber-100 text-amber-900">Price dropped</span>{% endif %}
+              </div>
+              {% if listing.status == "sold" %}<span class="listing-card-sold-stamp">SOLD</span>{% endif %}
+              {% if listing.images.count > 1 %}
+                <button type="button" class="listing-card-photo-control listing-card-photo-control--prev" data-listing-photo-control data-photo-step="-1" aria-label="Previous photo of {{ listing.title }}">&#8249;</button>
+                <button type="button" class="listing-card-photo-control listing-card-photo-control--next" data-listing-photo-control data-photo-step="1" aria-label="Next photo of {{ listing.title }}">&#8250;</button>
+              {% endif %}
+            </div>
+            <a href="{{ listing.get_absolute_url }}" class="block">
+            <div class="p-3 sm:p-4">
+              <p class="text-lg font-extrabold text-emerald-800">{% if listing.price == 0 %}Free{% else %}₹{{ listing.price }}{% endif %}</p>
+              <h3 class="mt-1 line-clamp-2 min-h-10 text-sm font-semibold text-slate-800">{{ listing.title }}</h3>
+              <p class="mt-1 line-clamp-2 text-xs leading-5 text-slate-600">{{ listing.description }}</p>
+              <p class="mt-2 text-xs font-medium text-slate-500">{{ listing.category.name }} · {{ listing.get_condition_display }}</p>
+              <p class="mt-2 flex min-w-0 items-center gap-1 text-xs text-slate-500">{% if listing.area %}<span class="shrink-0 text-lake">{% icon "pin" "0.9rem" %}</span><span class="truncate">{{ listing.area }}</span><span class="shrink-0">·</span>{% endif %}<span class="shrink-0">{{ listing.created_at|timesince }} ago</span></p>
+            </div>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="rounded-3xl border border-dashed border-emerald-200 bg-white px-5 py-12 text-center shadow-sm">
+      <span class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-50 text-emerald-700">{% icon "heart" "1.7rem" %}</span><h3 class="mt-3 font-heading text-lg font-bold text-slate-900">Nothing here just yet</h3>
+      <p class="mt-1 text-sm text-slate-500">Be the first to give a good item a new home in your neighbourhood.</p>
+      {% if city %}<a href="{% url 'create_listing' city_slug=city.slug %}" class="post-item-cta mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white transition hover:bg-emerald-800">{% icon "plus" "1.1rem" %} Post an item</a>{% else %}<a href="{% url 'home' %}" class="mt-4 inline-block font-bold text-emerald-700">Browse listings</a>{% endif %}
+    </div>
+  {% endif %}
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="listing-pagination" aria-label="Listing pages">
+      {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'city_home' %}
+      {% if previous_url %}{% if category_index_page %}<a href="{{ previous_url }}#listing-results" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">← Newer</a>{% elif city %}<a href="{{ previous_url }}#browse" hx-get="{{ previous_url }}#browse" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#listing-loading" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">← Newer</a>{% else %}<a href="{{ previous_url }}" hx-get="{{ previous_url }}" hx-target="#listing-results" hx-swap="outerHTML" hx-indicator="#listing-loading" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">← Newer</a>{% endif %}{% else %}<span class="listing-pagination__disabled rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-400" aria-disabled="true">← Newer</span>{% endif %}
+      {% endif %}
+      <div class="listing-pagination__center">
+        <div class="listing-pagination__pages" aria-label="Select a page">
+          {% for page_link in page_links %}
+            {% if page_link.ellipsis %}
+              <span class="listing-pagination__ellipsis" aria-hidden="true">…</span>
+            {% elif page_link.current %}
+              <span class="listing-pagination__number is-current" aria-current="page">{{ page_link.number }}</span>
+            {% else %}
+              <a href="{{ page_link.url }}#listing-results" class="listing-pagination__number" aria-label="Go to page {{ page_link.number }}">{{ page_link.number }}</a>
+            {% endif %}
+          {% endfor %}
+        </div>
+        <span class="listing-pagination__count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </div>
+      {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'city_home' %}
+      {% if next_url %}{% if category_index_page %}<a href="{{ next_url }}#listing-results" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">Older →</a>{% elif city %}<a href="{{ next_url }}#browse" hx-get="{{ next_url }}#browse" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#listing-loading" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">Older →</a>{% else %}<a href="{{ next_url }}" hx-get="{{ next_url }}" hx-target="#listing-results" hx-swap="outerHTML" hx-indicator="#listing-loading" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">Older →</a>{% endif %}{% else %}<span class="listing-pagination__disabled rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-400" aria-disabled="true">Older →</span>{% endif %}
+      {% endif %}
+    </nav>
+  {% endif %}
+</section>

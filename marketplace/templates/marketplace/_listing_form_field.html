@@ -1,0 +1,13 @@
+<div class="listing-form-field{% if field.name == 'description' or field.name == 'images' %} listing-form-field--wide{% endif %}"{% if field.name == "condition" %} id="condition-field"{% elif field.name == "price" %} id="price-field"{% elif field.name == "area" %} id="area-field"{% elif field.name == "new_category" %} id="new-category-field"{% if form.selected_category_slug != 'others' %} hidden{% endif %}{% endif %}>
+  <label for="{% if field.name == 'category' %}category-search{% else %}{{ field.id_for_label }}{% endif %}"{% if field.name == "price" %} id="price-label"{% elif field.name == "condition" %} id="condition-label"{% elif field.name == "area" %} id="area-label"{% endif %}>{{ field.label }}</label>
+  {% if field.name == "category" %}
+    <div class="category-search-wrap">
+      <input id="category-search" type="search" class="field-control mt-1" placeholder="Type to find a category" autocomplete="off" role="combobox" aria-label="Search categories" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="category-search-results">
+      <div id="category-search-results" class="category-search-results" role="listbox" hidden></div>
+    </div>
+  {% endif %}
+  {% if field.name == "category" %}<div class="category-native-select" hidden>{{ field }}</div>{% else %}{{ field }}{% endif %}
+  {% if field.help_text and field.name != "condition" %}<p class="listing-form-field-help"{% if field.name == "price" %} id="price-help"{% endif %}>{{ field.help_text }}</p>{% endif %}
+  {% if field.name == "condition" %}<p id="condition-help" class="listing-form-field-help"{% if not field.help_text %} hidden{% endif %}>{{ field.help_text }}</p>{% endif %}
+  {% for error in field.errors %}<p class="listing-form-field-error">{{ error }}</p>{% endfor %}
+</div>

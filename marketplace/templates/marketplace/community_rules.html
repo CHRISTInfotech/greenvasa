@@ -1,0 +1,46 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Community Rules | GreenVasa{% endblock %}
+
+{% block content %}
+<style>
+  .community-page { max-width: 76rem; margin: 0 auto; padding: 1rem 0 1.5rem; color: #101828; }
+  .community-hero { position: relative; display: flex; align-items: center; min-height: 13rem; padding: 2rem 3.25rem; overflow: hidden; border: 1px solid #dcefdc; border-radius: 1.15rem; background: linear-gradient(105deg,#e9f7e7 0%,#eff9ec 55%,#dff2d8 100%); }
+  .community-hero-copy { position: relative; z-index: 1; width: 56%; max-width: 41rem; padding-right: 1rem; }
+  .community-hero-kicker { display: block; color: #14532d; font-size: 1.5rem; font-weight: 700; }
+  .community-hero h1 { margin: 0; color: #104225; font-size: clamp(2.3rem,5vw,3.4rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.05; }
+  .community-hero p { margin: .65rem 0 0; max-width: 35rem; font-size: 1rem; line-height: 1.45; }
+  .community-rule-list { display: grid; gap: .8rem; margin-top: 1.25rem; }
+  .community-rule { display: grid; grid-template-columns: 15rem minmax(0,1fr); gap: 1.7rem; align-items: stretch; padding: .8rem 1.5rem; border: 1px solid #dfe5e7; border-radius: 1.2rem; background: linear-gradient(120deg,#fff,#fcfdfc); box-shadow: 0 1px 2px #12251a08; }
+  .community-rule-art { display: grid; min-height: 10rem; place-items: center; border-right: 1px solid #47705a; color: #16723b; font-size: 5.5rem; }
+  .community-rule-body { align-self: center; padding: .35rem 0; }
+  .community-rule-label { display: inline-block; padding: .25rem .85rem; border-radius: 999px; background: #16813d; color: #fff; font-size: .92rem; font-weight: 800; }
+  .community-rule h2 { margin: .35rem 0 .4rem; color: #101828; font-size: 1.25rem; font-weight: 800; line-height: 1.2; }
+  .community-rule ul { display: grid; gap: .25rem; margin: 0; padding: 0; list-style: none; }
+  .community-rule li { display: flex; gap: .65rem; align-items: flex-start; font-size: .95rem; line-height: 1.35; }
+  .community-check { flex: none; color: #61ad42; font-size: 1rem; font-weight: 900; line-height: 1.3; }
+  .community-rule a { color: #14532d; font-weight: 700; text-decoration: underline; }
+  .community-close { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.25rem; padding: 1rem 1.5rem; border: 1px solid #dcefdc; border-radius: 1.1rem; background: linear-gradient(100deg,#e8f7e3,#f3faef); }
+  .community-close-art { flex: 0 0 8rem; border-right: 1px solid #47705a; color: #16813d; font-size: 3.7rem; }
+  .community-close-copy { flex: 1; }
+  .community-close h2 { margin: 0; color: #103d25; font-size: 1.25rem; font-weight: 800; }
+  .community-close p { margin: .25rem 0 0; font-size: .95rem; }
+  .community-close-badge { padding: .75rem 1.2rem; border-radius: 999px; background: #07552a; color: white; font-size: .9rem; font-weight: 700; text-align: center; }
+  @media(max-width:700px) { .community-hero { min-height: 11rem; padding: 1.4rem; } .community-hero-copy { width: 78%; } .community-rule { grid-template-columns: 5.5rem minmax(0,1fr); gap: 1rem; padding: .75rem; } .community-rule-art { min-height: 8rem; border-right: 1px solid #47705a; font-size: 3.2rem; } .community-rule li { font-size: .9rem; } }
+  @media(max-width:480px) { .community-hero-kicker { font-size: 1.1rem; } .community-hero h1 { font-size: 2.3rem; } .community-rule { grid-template-columns: 1fr; } .community-rule-art { min-height: 3rem; border-right: 0; border-bottom: 1px solid #dce7df; font-size: 2.5rem; } .community-rule-body { padding: .25rem; } .community-close { flex-wrap: wrap; } .community-close-art { flex-basis: 3rem; border-right: 0; font-size: 2.5rem; } .community-close-badge { width: 100%; } }
+</style>
+<article class="community-page">
+  <header class="community-hero">
+    <div class="community-hero-copy"><span class="community-hero-kicker">Standards and Conduct</span><h1>Community Rules</h1><p>GreenVasa thrives on honesty, courtesy, and neighbourly respect. These rules apply to all members across every city.</p></div>
+  </header>
+
+  <div class="community-rule-list">
+    <section class="community-rule"><div class="community-rule-art" aria-hidden="true">&#128247;</div><div class="community-rule-body"><span class="community-rule-label">Rule 01</span><h2>Be honest and transparent about items</h2><ul><li><span class="community-check">&#10003;</span><span>Always post actual photos of the item you own and possess. Do not use manufacturer stock photos or images downloaded from the internet.</span></li><li><span class="community-check">&#10003;</span><span>Disclose all known flaws, scratches, battery health degradation, missing accessories, or mechanical issues honestly in the description.</span></li><li><span class="community-check">&#10003;</span><span>State the genuine, final asking price. Do not list &#8377;1, &#8377;0, or unrealistic placeholder prices to game search rankings.</span></li></ul></div></section>
+    <section class="community-rule"><div class="community-rule-art" aria-hidden="true">&#128172;</div><div class="community-rule-body"><span class="community-rule-label">Rule 02</span><h2>Respectful and safe communication</h2><ul><li><span class="community-check">&#10003;</span><span>Treat fellow neighbours with dignity and courtesy. Harassment, profanity, discrimination, intimidation, and hate speech result in immediate banishment.</span></li><li><span class="community-check">&#10003;</span><span>Respect people's time. If you cannot attend a scheduled meeting to inspect an item, notify the other party promptly.</span></li><li><span class="community-check">&#10003;</span><span>Do not spam sellers with automated or repetitive lowball messages.</span></li></ul></div></section>
+    <section class="community-rule"><div class="community-rule-art" aria-hidden="true">&#128222;</div><div class="community-rule-body"><span class="community-rule-label">Rule 03</span><h2>Strict protection of shared contact details</h2><ul><li><span class="community-check">&#10003;</span><span>Phone numbers provided on GreenVasa are shared exclusively for coordinating the transaction of the specific listed item.</span></li><li><span class="community-check">&#10003;</span><span>Zero tolerance for unsolicited contact: You must never use or harvest a neighbour's phone number for marketing, bulk SMS, personal advances, cold-calling, or commercial distribution.</span></li><li><span class="community-check">&#10003;</span><span>Violating contact privacy will result in an immediate permanent ban on your phone number and notification to affected parties.</span></li></ul></div></section>
+    <section class="community-rule"><div class="community-rule-art" aria-hidden="true">&#128197;</div><div class="community-rule-body"><span class="community-rule-label">Rule 04</span><h2>Safe, daytime public meetups only</h2><ul><li><span class="community-check">&#10003;</span><span>Meet in public, well-lit areas such as residential society gates, cafes, market squares, or fuel stations.</span></li><li><span class="community-check">&#10003;</span><span>Never ask a buyer or seller to meet in secluded or unlit locations.</span></li><li><span class="community-check">&#10003;</span><span>Always inspect goods in person before paying. Never demand or send advance deposits, token fees, or shipping money.</span></li></ul></div></section>
+    <section class="community-rule"><div class="community-rule-art" aria-hidden="true">&#128722;</div><div class="community-rule-body"><span class="community-rule-label">Rule 05</span><h2>Only list legitimate, permitted items</h2><ul><li><span class="community-check">&#10003;</span><span>Only list goods that you legally own and that are permitted for open trade. Review our <a href="{% url 'prohibited_items' %}">Prohibited Items</a> list for complete details on banned goods.</span></li></ul></div></section>
+  </div>
+
+  <aside class="community-close"><div class="community-close-art" aria-hidden="true">&#129309;</div><div class="community-close-copy"><h2>Let's keep GreenVasa safe, fair and friendly for everyone!</h2><p>Follow these community rules and help build a trusted neighbourhood marketplace.</p></div><div class="community-close-badge">Together for<br>a safer community&nbsp; &#8594;</div></aside>
+</article>
+{% endblock %}

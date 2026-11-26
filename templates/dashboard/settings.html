@@ -1,0 +1,126 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Platform Settings{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Platform Configuration Settings</h4>
+    <p class="text-muted small mb-0">Configure marketplace thresholds, seller velocity controls, and signup scoping without code changes.</p>
+  </div>
+  <span class="badge bg-danger fs-6 px-3 py-2">
+    <i class="bi bi-shield-lock me-1"></i> Superadmin Access Only
+  </span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-sliders me-2 text-primary"></i> Marketplace Policy Settings</h6>
+      </div>
+      <div class="card-body p-4">
+        <form method="post" action="{% url 'dashboard_settings' %}">
+          {% csrf_token %}
+
+          <!-- Setting 1: New Seller Limit -->
+          <div class="mb-4">
+            <label class="form-label fw-bold mb-1">New Seller Listing Limit</label>
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+              <input type="number" name="new_seller_listing_limit" class="form-control" value="{{ setting.new_seller_listing_limit }}" min="0" required>
+              <span class="input-group-text">listings</span>
+            </div>
+            <div class="form-text small text-muted">
+              Maximum active listings a new or probationary seller can post during their initial window.
+            </div>
+          </div>
+
+          <!-- Setting 2: Probationary Window Days -->
+          <div class="mb-4">
+            <label class="form-label fw-bold mb-1">New Seller Probationary Window</label>
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+              <input type="number" name="new_seller_window_days" class="form-control" value="{{ setting.new_seller_window_days }}" min="1" required>
+              <span class="input-group-text">days</span>
+            </div>
+            <div class="form-text small text-muted">
+              Duration in days after signup that a seller is treated as "new" and restricted to the probationary limit.
+            </div>
+          </div>
+
+          <!-- Setting 3: Report Threshold -->
+          <div class="mb-4">
+            <label class="form-label fw-bold mb-1">Auto-Hold Report Threshold</label>
+            <div class="input-group input-group-sm" style="max-width: 250px;">
+              <input type="number" name="seller_auto_hide_report_threshold" class="form-control" value="{{ setting.seller_auto_hide_report_threshold }}" min="1" required>
+              <span class="input-group-text">unique reports</span>
+            </div>
+            <div class="form-text small text-muted">
+              Number of unique verified reports against a seller required to automatically trigger a Safety Hold and hide active items.
+            </div>
+          </div>
+
+          <!-- Setting 4: Enabled Cities Scope Restriction -->
+          <div class="mb-4">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" role="switch" id="signup_cities" name="signup_limited_to_enabled_cities" {% if setting.signup_limited_to_enabled_cities %}checked{% endif %}>
+              <label class="form-check-label fw-bold" for="signup_cities">
+                Signup Limited to Enabled Cities Only
+              </label>
+            </div>
+            <div class="form-text small text-muted ps-4">
+              When checked, new users can only select from active cities in the database. When unchecked, signup is open to all cities.
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="d-flex justify-content-end">
+            <button type="submit" class="btn btn-primary px-4 fw-semibold" data-confirm="Save and apply updated platform settings across the entire marketplace?">
+              <i class="bi bi-save me-1"></i> Save Platform Settings
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <!-- Status / Meta card -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-1 text-info"></i> Configuration Status</h6>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <small class="text-muted d-block">Customized Status</small>
+          {% if setting.is_customized %}
+            <span class="badge bg-success">Customized in Database</span>
+          {% else %}
+            <span class="badge bg-secondary">Default System Preset</span>
+          {% endif %}
+        </div>
+        <div class="mb-3">
+          <small class="text-muted d-block">Last Updated</small>
+          <span class="small fw-semibold text-dark">{{ setting.updated_at|date:"M d, Y H:i"|default:"Never" }}</span>
+        </div>
+        <div>
+          <small class="text-muted d-block">Updated By</small>
+          <span class="small fw-semibold text-dark">{{ setting.updated_by.username|default:"System Initializer" }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Information -->
+    <div class="card border-0 shadow-sm bg-light">
+      <div class="card-body">
+        <h6 class="fw-bold mb-2"><i class="bi bi-shield-check text-success me-1"></i> Security Enforcements</h6>
+        <ul class="small text-muted ps-3 mb-0">
+          <li class="mb-1">All updates are permanently logged into the immutable <code>AdminActionLog</code>.</li>
+          <li class="mb-1">Only superusers have permission to modify these values.</li>
+          <li>Rate limiting caches and velocity checks query these settings dynamically.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

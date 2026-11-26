@@ -1,0 +1,126 @@
+{
+  "images": [
+    {
+      "category": "vehicles",
+      "keywords": ["scooter", "moped", "motorcycle", "activa", "classic 350", "splendor", "r15", "electric suv", "city commuter"],
+      "default": true,
+      "file": "demo/vehicles/vehicles.jpg"
+    },
+    {
+      "category": "mobiles-tablets",
+      "keywords": ["smartphone", "mobile phone", "tablet", "ipad", "128 gb", "android phone"],
+      "default": true,
+      "file": "demo/mobiles-tablets/mobiles-tablets.jpg"
+    },
+    {
+      "category": "electronics",
+      "keywords": ["headphones", "camera", "dslr", "mirrorless", "canon", "bluetooth"],
+      "default": true,
+      "file": "demo/electronics/electronics.jpg"
+    },
+    {
+      "category": "appliances",
+      "keywords": ["microwave", "washing machine", "refrigerator", "fridge", "split ac", "air fryer", "induction cooktop", "vacuum cleaner", "table fan"],
+      "default": true,
+      "file": "demo/appliances/appliances.jpg"
+    },
+    {
+      "category": "furniture",
+      "keywords": ["sofa", "bedside table", "dining table", "queen size bed", "bookshelf", "office chair", "study desk", "hutch"],
+      "default": true,
+      "file": "demo/furniture/furniture.jpg"
+    },
+    {
+      "category": "kitchen-dining",
+      "keywords": ["ceramic", "dinner set", "tableware", "cookware", "crockery", "plates", "bowls"],
+      "default": true,
+      "file": "demo/kitchen-dining/kitchen-dining.jpg"
+    },
+    {
+      "category": "home-decor-garden",
+      "keywords": ["plant", "garden", "pothos", "planter", "planters", "herb"],
+      "default": true,
+      "file": "demo/home-decor-garden/home-decor-garden.jpg"
+    },
+    {
+      "category": "books-education",
+      "keywords": ["book", "textbook", "guide", "storybook", "storybooks", "tutoring", "maths"],
+      "default": true,
+      "file": "demo/books-education/books-education.jpg"
+    },
+    {
+      "category": "sports-fitness",
+      "keywords": ["dumbbell", "weights", "yoga mat", "workout"],
+      "default": true,
+      "file": "demo/sports-fitness/sports-fitness.jpg"
+    },
+    {
+      "category": "sports-fitness",
+      "keywords": ["football", "soccer ball", "hand pump"],
+      "file": "demo/sports-fitness/football-hand-pump.jpg"
+    },
+    {
+      "category": "kids-baby",
+      "keywords": ["blocks", "lego", "bugatti"],
+      "default": true,
+      "file": "demo/kids-baby/kids-baby.jpg"
+    },
+    {
+      "category": "musical-instruments",
+      "keywords": ["guitar", "keyboard", "61-key", "instrument"],
+      "default": true,
+      "file": "demo/musical-instruments/musical-instruments.jpg"
+    },
+    {
+      "category": "tools-hardware",
+      "keywords": ["drill", "tool kit", "hand-tool", "screwdriver", "bicycle repair"],
+      "default": true,
+      "file": "demo/tools-hardware/tools-hardware.jpg"
+    },
+    {
+      "category": "free",
+      "keywords": ["planters", "planter"],
+      "file": "demo/home-decor-garden/home-decor-garden.jpg"
+    },
+    {
+      "category": "free",
+      "keywords": ["storybooks", "children's storybooks"],
+      "file": "demo/books-education/books-education.jpg"
+    },
+    {
+      "category": "wanted",
+      "keywords": ["study desk", "desk"],
+      "file": "demo/furniture/furniture.jpg"
+    },
+    {
+      "category": "wanted",
+      "keywords": ["beginner acoustic guitar", "guitar"],
+      "file": "demo/musical-instruments/musical-instruments.jpg"
+    },
+    {
+      "category": "services",
+      "keywords": ["maths tutoring", "tutoring", "maths"],
+      "file": "demo/books-education/books-education.jpg"
+    },
+    {
+      "category": "others",
+      "keywords": ["lego", "building blocks"],
+      "file": "demo/kids-baby/kids-baby.jpg"
+    },
+    {
+      "category": "others",
+      "keywords": ["charcoal grill", "grill", "crockery", "dinner service"],
+      "file": "demo/kitchen-dining/kitchen-dining.jpg"
+    },
+    {
+      "category": "others",
+      "keywords": ["yoga mat", "mat set"],
+      "file": "demo/sports-fitness/sports-fitness.jpg"
+    },
+    {
+      "category": "others",
+      "keywords": ["guitar"],
+      "file": "demo/musical-instruments/musical-instruments.jpg"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{% extends "marketplace/base.html" %}
+{% load icons static socialaccount %}
+{% block title %}Log in | GreenVasa{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/login.css' %}?v=9">{% endblock %}
+{% block content %}
+<section class="login-stage" aria-label="Log in to GreenVasa">
+  <div class="login-card">
+    <section class="login-card-intro" aria-labelledby="login-heading">
+      <div class="login-brand">
+        <img src="{% static 'images/logo-mark.svg' %}" alt="" width="48" height="48">
+        <span class="login-brand-name"><span>Green</span>Vasa</span>
+      </div>
+      <p class="login-eyebrow">Your neighbourhood, closer</p>
+      <h1 id="login-heading">Welcome back</h1>
+      <p class="login-intro">Log in to discover good finds and connect with neighbours in Lavasa.</p>
+    </section>
+    <div class="login-card-fields">
+      <form method="post" class="login-form">
+        {% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+        {% for error in form.non_field_errors %}<p class="login-error alert alert-danger" role="alert">{{ error }}</p>{% endfor %}
+        <div>
+          <label for="{{ form.email.id_for_label }}">Email address</label>
+          <input id="{{ form.email.id_for_label }}" type="text" name="email" value="{{ form.email.value|default:'' }}" placeholder="you@example.com or admin username" autocomplete="username" required class="field-control">
+          {% for error in form.email.errors %}<p class="login-field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div>
+          <label for="{{ form.password.id_for_label }}">Password</label>
+          <input id="{{ form.password.id_for_label }}" type="password" name="password" autocomplete="current-password" required class="field-control">
+          {% for error in form.password.errors %}<p class="login-field-error">{{ error }}</p>{% endfor %}
+        </div>
+        <div class="login-privacy-consent" id="login-consent-box">
+          <label class="login-privacy-consent-label" for="login-accept-privacy">
+            <input type="checkbox" name="accept_privacy" id="login-accept-privacy" value="1" required class="login-privacy-checkbox">
+            <span class="login-privacy-consent-text">
+              I agree to the <a href="{% url 'terms' %}" target="_blank" class="login-privacy-link">Terms of Use</a> &amp; <a href="{% url 'privacy' %}" target="_blank" class="login-privacy-link">Privacy Policy</a>, and understand that other community members can view my profile details (name, phone and email).
+            </span>
+          </label>
+        </div>
+        <div id="login-consent-error" class="login-consent-error" style="display: none;" role="alert">
+          <span>⚠️ Please agree to the Terms of Use and Privacy Policy to continue.</span>
+        </div>
+        <button type="submit" id="login-submit-btn">Log in</button>
+      </form>
+      <div class="login-or-divider" aria-label="Or"><span>or</span></div>
+      <a href="{% provider_login_url 'google' next=next %}" class="login-google-button" id="login-google-btn">
+        <svg class="login-google-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/>
+          <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84z"/>
+          <path fill="#EA4335" d="M12 5.36c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.05 14.97 1 12 1a11 11 0 0 0-9.82 6.06L5.84 9.9c.87-2.6 3.3-4.54 6.16-4.54z"/>
+        </svg>
+        <span>Continue with Google</span>
+      </a>
+      <script>
+        document.addEventListener('DOMContentLoaded', function() {
+          var form = document.querySelector('.login-form');
+          var googleBtn = document.getElementById('login-google-btn');
+          var privacyChk = document.getElementById('login-accept-privacy');
+          var consentBox = document.getElementById('login-consent-box');
+          var consentError = document.getElementById('login-consent-error');
+
+          function showConsentError() {
+            if (consentBox) consentBox.classList.add('has-error');
+            if (consentError) consentError.style.display = 'flex';
+            if (privacyChk) {
+              privacyChk.focus();
+              privacyChk.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+
+          function clearConsentError() {
+            if (consentBox) consentBox.classList.remove('has-error');
+            if (consentError) consentError.style.display = 'none';
+          }
+
+          if (form) {
+            form.addEventListener('submit', function(e) {
+              if (privacyChk && !privacyChk.checked) {
+                e.preventDefault();
+                showConsentError();
+              }
+            });
+          }
+
+          if (privacyChk) {
+            privacyChk.addEventListener('change', function() {
+              if (privacyChk.checked) {
+                clearConsentError();
+              }
+            });
+          }
+
+          if (googleBtn) {
+            googleBtn.addEventListener('click', function(e) {
+              if (privacyChk && !privacyChk.checked) {
+                e.preventDefault();
+                showConsentError();
+              }
+            });
+          }
+        });
+      </script>
+      <p class="login-terms text-center text-xs text-slate-500 mt-3" style="font-size: 0.78rem; color: #64748b; text-align: center; margin-top: 0.75rem;">
+        By continuing, you agree to GreenVasa's <a href="{% url 'terms' %}" class="underline font-medium hover:text-emerald-800" style="color: #14532d; text-decoration: underline;">Terms of Use</a> and <a href="{% url 'privacy' %}" class="underline font-medium hover:text-emerald-800" style="color: #14532d; text-decoration: underline;">Privacy Policy</a>.
+      </p>
+      <p class="login-forgot"><a href="{% url 'password_reset' %}">Forgot password?</a></p>
+      <p class="login-signup">New here? <a href="{% url 'signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+    </div>
+  </div>
+  <p class="login-location">A local marketplace for the Lavasa community</p>
+</section>
+{% endblock %}

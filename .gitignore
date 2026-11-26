@@ -1,0 +1,15 @@
+.env
+__pycache__/
+*.py[cod]
+db.sqlite3
+/media/*
+!/media/demo/
+!/media/demo/**
+/private_uploads/
+/staticfiles/
+.venv/
+venv/
+node_modules/
+client_secret*.json
+*.bak
+/images/

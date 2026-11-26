@@ -1,0 +1,60 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Prohibited Items | GreenVasa{% endblock %}
+
+{% block content %}
+<style>
+  .prohibited-page { max-width: 76rem; margin: 0 auto; padding: 1.25rem 0 2rem; color: #101828; }
+  .prohibited-hero { display: flex; align-items: center; gap: 1.5rem; min-height: 10.5rem; padding: 1.5rem 2rem; overflow: hidden; border: 1px solid #dcefdc; border-radius: 1rem; background: linear-gradient(105deg,#e8f7e5,#f3faef 65%,#e4f5dc); }
+  .prohibited-hero-icon { display: grid; flex: 0 0 10rem; min-height: 7rem; place-items: center; border-right: 1px solid #16723b; color: #087b37; font-size: 4.5rem; }
+  .prohibited-hero h2 { margin: 0; color: #104225; font-size: clamp(1.7rem,3vw,2.5rem); font-weight: 800; line-height: 1.15; }
+  .prohibited-hero p { margin: .55rem 0 0; max-width: 42rem; font-size: 1.05rem; line-height: 1.55; }
+  .prohibited-intro { display: flex; align-items: flex-start; gap: 1rem; margin: 1.75rem .5rem 1.25rem; }
+  .prohibited-ban { flex: none; color: #ef4444; font-size: 2.5rem; line-height: 1; }
+  .prohibited-intro h1 { margin: 0; font-size: clamp(1.6rem,3vw,2.15rem); font-weight: 800; line-height: 1.2; }
+  .prohibited-intro p { margin: .65rem 0 0; max-width: 60rem; font-size: 1.05rem; line-height: 1.55; }
+  .prohibited-intro strong { color: #166534; }
+  .prohibited-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .8rem; }
+  .prohibited-card { position: relative; min-height: 18.8rem; padding: 1rem 1.15rem 1.1rem; border: 1px solid #d9e0e3; border-radius: 1rem; background: linear-gradient(145deg,#fff,#fafbfb); text-align: center; }
+  .prohibited-number { position: absolute; top: 1rem; left: 1rem; display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border-radius: 50%; background: #087333; color: white; font-weight: 800; }
+  .prohibited-illustration { display: grid; min-height: 7rem; place-items: center; font-size: 4.2rem; }
+  .prohibited-card h2 { margin: .1rem 0 .45rem; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+  .prohibited-card p { margin: 0; font-size: .94rem; line-height: 1.5; }
+  .prohibited-card-wide { grid-column: span 2; display: flex; align-items: center; min-height: 8rem; gap: 1rem; text-align: left; }
+  .prohibited-card-wide .prohibited-illustration { flex: 0 0 8rem; min-height: 6rem; font-size: 3.5rem; }
+  .prohibited-enforcement { display: flex; align-items: center; gap: 1.25rem; margin-top: 1.4rem; padding: 1.15rem 1.5rem; border: 1px solid #dcefdc; border-radius: 1rem; background: linear-gradient(100deg,#e9f7e4,#f4faef); }
+  .prohibited-enforcement-icon { flex: 0 0 7rem; text-align: center; font-size: 3.5rem; }
+  .prohibited-enforcement-copy { flex: 1; border-left: 1px solid #16723b; padding-left: 1.25rem; }
+  .prohibited-enforcement h2 { margin: 0; color: #104225; font-size: 1.2rem; font-weight: 800; }
+  .prohibited-enforcement p { margin: .4rem 0 0; font-size: .9rem; line-height: 1.5; }
+  .prohibited-promise { max-width: 10rem; padding: .8rem; border-radius: 1.5rem; background: #dff2d7; color: #104225; font-weight: 800; text-align: center; }
+  @media (max-width: 760px) { .prohibited-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } .prohibited-card-wide { grid-column: span 2; } .prohibited-hero { padding: 1.2rem; } .prohibited-hero-icon { flex-basis: 5rem; font-size: 3rem; } }
+  @media (max-width: 520px) { .prohibited-page { padding-top: .5rem; } .prohibited-grid { grid-template-columns: 1fr; } .prohibited-card,.prohibited-card-wide { grid-column: auto; min-height: 0; } .prohibited-card-wide { display: block; text-align: center; } .prohibited-card-wide .prohibited-illustration { min-height: 5rem; } .prohibited-hero-icon { flex-basis: 3.5rem; min-height: 5rem; } .prohibited-hero p,.prohibited-intro p { font-size: .95rem; } .prohibited-enforcement { align-items: flex-start; flex-wrap: wrap; padding: 1rem; } .prohibited-enforcement-icon { flex-basis: 3.5rem; font-size: 2.5rem; } .prohibited-enforcement-copy { padding-left: .8rem; } .prohibited-promise { max-width: none; width: 100%; } }
+</style>
+<article class="prohibited-page">
+  <section class="prohibited-hero" aria-label="Safety and legal compliance">
+    <div class="prohibited-hero-icon" aria-hidden="true">⚖️</div>
+    <div><h2>Safety &amp; Legal Compliance</h2><p>Together, let's keep GreenVasa a safe, trusted and lawful marketplace for our local community.</p></div>
+  </section>
+
+  <header class="prohibited-intro">
+    <span class="prohibited-ban" aria-hidden="true">🚫</span>
+    <div><h1>Prohibited Items &amp; Services</h1><p>To keep our local neighbourhood marketplace secure, honest, and lawful, the following items and services are strictly prohibited from being posted on <strong>GreenVasa.</strong></p></div>
+  </header>
+
+  <section class="prohibited-grid" aria-label="Prohibited items and services">
+    <article class="prohibited-card"><span class="prohibited-number">1</span><div class="prohibited-illustration" aria-hidden="true">🔫</div><h2>Weapons, Ammunition &amp; Hazardous Materials</h2><p>Firearms, airguns, BB guns, hunting bows, combat knives, switchblades, ammunition, fireworks, explosives, flammable liquids, radioactive or toxic substances.</p></article>
+    <article class="prohibited-card"><span class="prohibited-number">2</span><div class="prohibited-illustration" aria-hidden="true">💊</div><h2>Drugs, Pharmaceuticals &amp; Medical Devices</h2><p>Prescription medicines, over-the-counter drugs, narcotics, cannabis, steroids, controlled substances, diagnostic kits, syringes, and used medical apparatus requiring specialized licensing.</p></article>
+    <article class="prohibited-card"><span class="prohibited-number">3</span><div class="prohibited-illustration" aria-hidden="true">📱</div><h2>Stolen Goods &amp; Counterfeit Products</h2><p>Stolen bicycles, phones without valid bill/box, counterfeit brand apparel, replica watches, fake electronics, pirated software, cracked video games, or bypassed activation accounts.</p></article>
+    <article class="prohibited-card"><span class="prohibited-number">4</span><div class="prohibited-illustration" aria-hidden="true">🐕</div><h2>Live Animals &amp; Wildlife Products</h2><p>Sale or adoption of dogs, cats, birds, reptiles, or livestock. Any products derived from protected or endangered wildlife (ivory, snake skin, exotic animal taxidermy, turtle shells).</p></article>
+    <article class="prohibited-card"><span class="prohibited-number">5</span><div class="prohibited-illustration" aria-hidden="true">🪙</div><h2>Financial Schemes, Cryptocurrencies &amp; Digital Assets</h2><p>Cryptocurrency exchanges (Bitcoin, USDT), multi-level marketing (MLM), loan offers, advance-fee schemes, betting tips, lottery tickets, gift cards, air miles, or bank account transfers.</p></article>
+    <article class="prohibited-card"><span class="prohibited-number">6</span><div class="prohibited-illustration" aria-hidden="true">🔞</div><h2>Adult Goods, Explicit Media &amp; Personal Services</h2><p>Pornography, explicit photography, adult toys, escort services, paid companions, massage parlours, or dating advertisements.</p></article>
+    <article class="prohibited-card prohibited-card-wide"><span class="prohibited-number">7</span><div class="prohibited-illustration" aria-hidden="true">🪪</div><div><h2>Official Documents, IDs &amp; Regulated Uniforms</h2><p>Passports, Aadhaar cards, PAN cards, driving licences, police or military uniforms, badges, official insignia, and voter identification cards.</p></div></article>
+  </section>
+
+  <aside class="prohibited-enforcement">
+    <div class="prohibited-enforcement-icon" aria-hidden="true">🛡️</div>
+    <div class="prohibited-enforcement-copy"><h2>Enforcement &amp; Automatic Keyword Filtering</h2><p>GreenVasa monitors listings for prohibited terms and scams using our automated banned words system. Any listing containing prohibited items is immediately hidden and routed to the safety queue. Accounts attempting to list prohibited goods face permanent phone bans and reports to statutory authorities.</p></div>
+    <div class="prohibited-promise">Let's keep GreenVasa safe for everyone! 💚</div>
+  </aside>
+</article>
+{% endblock %}

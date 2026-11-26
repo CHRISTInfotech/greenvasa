@@ -1,0 +1,53 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Contact Us | GreenVasa{% endblock %}
+
+{% block content %}
+<section class="contact-page-band w-full bg-[#E8F5EC]" style="padding-top: .5rem; padding-bottom: .5rem">
+<article class="mx-auto max-w-5xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14">
+  <header class="mx-auto max-w-3xl text-center">
+  <div class="mx-auto inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+    <span>✉️</span> Community Support
+  </div>
+    <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">Contact GreenVasa</h1>
+    <p class="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">
+    Have questions, feedback, or want to launch GreenVasa in your neighbourhood or society? Get in touch with our team.
+  </p>
+  </header>
+
+  <div class="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div class="flex items-start gap-4 rounded-2xl border border-stone-100 bg-stone-50 p-5">
+      <div class="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl bg-emerald-100 text-xl text-emerald-800">📧</div>
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Email Support &amp; Enquiries</h2>
+        <p class="mt-1 text-sm text-slate-600">For general help, account assistance, or technical questions:</p>
+        <a href="mailto:support@greenvasa.org" class="mt-1 inline-block font-bold text-emerald-700 hover:underline">support@greenvasa.org</a>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4 rounded-2xl border border-stone-100 bg-stone-50 p-5">
+      <div class="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl bg-amber-100 text-xl text-amber-800">🛡️</div>
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Safety &amp; Moderation Escalations</h2>
+        <p class="mt-1 text-sm text-slate-600">To report an urgent dispute, fraud attempt, or safety hazard, use the in-app report buttons or email our safety team:</p>
+        <a href="mailto:safety@greenvasa.org" class="mt-1 inline-block font-bold text-amber-800 hover:underline">safety@greenvasa.org</a>
+        <div class="mt-2 text-xs text-slate-500">Include listing links, phone numbers, and screenshot evidence where possible.</div>
+      </div>
+    </div>
+
+    <div class="flex items-start gap-4 rounded-2xl border border-stone-100 bg-stone-50 p-5">
+      <div class="grid h-12 w-12 flex-shrink-0 place-items-center rounded-2xl bg-blue-100 text-xl text-blue-800">🏙️</div>
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Suggest a City or Locality</h2>
+        <p class="mt-1 text-sm text-slate-600">GreenVasa is expanding community by community. If you would like your township, gated society, or city added to the platform, let us know:</p>
+        <a href="mailto:cities@greenvasa.org" class="mt-1 inline-block font-bold text-blue-700 hover:underline">cities@greenvasa.org</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mx-auto mt-6 max-w-4xl rounded-2xl border border-stone-200 bg-stone-50 p-5 text-sm text-slate-500">
+    <p><strong>Note:</strong> GreenVasa is an introduction bulletin platform. In case of an emergency, threat, or criminal offence, please contact your nearest local police station or emergency services immediately.</p>
+  </div>
+</article>
+</section>
+{% endblock %}
+

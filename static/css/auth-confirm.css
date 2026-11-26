@@ -1,0 +1,20 @@
+dialog.gv-auth-confirm-dialog {
+  width: min(30rem, calc(100% - 2rem));
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+dialog.gv-auth-confirm-dialog::backdrop { background: rgb(15 23 42 / 48%); }
+.gv-auth-confirm-alert { margin: 0; border: 1px solid #d8e8da; border-radius: .75rem; background: #fff; padding: 1.1rem; color: #1f2937; box-shadow: 0 1rem 3rem rgb(15 23 42 / 20%); }
+.gv-auth-confirm-alert p { margin: 0; font-weight: 600; }
+.gv-auth-confirm-actions { display: flex; justify-content: flex-end; gap: .6rem; margin-top: 1rem; }
+.gv-auth-confirm-actions button { min-height: 2.75rem; border: 1px solid #9ca3af; border-radius: .55rem; background: #fff; padding: .5rem 1rem; color: #334155; font: inherit; font-weight: 600; cursor: pointer; }
+.gv-auth-confirm-actions button:last-child { border-color: #1E8E4E; background: #1E8E4E; color: #fff; }
+.gv-auth-confirm-actions button:focus-visible { outline: 3px solid #14532D; outline-offset: 2px; }
+.gv-flash-alert { margin: 0; border: 1px solid transparent; border-radius: .5rem; padding: .75rem 1rem; font-size: .9rem; }
+.gv-flash-alert.alert-success { border-color: #badbcc; background: #d1e7dd; color: #0f5132; }
+.gv-flash-alert.alert-info { border-color: #b6effb; background: #cff4fc; color: #055160; }
+.gv-flash-alert.alert-warning { border-color: #ffecb5; background: #fff3cd; color: #664d03; }
+.gv-flash-alert.alert-danger { border-color: #f5c2c7; background: #f8d7da; color: #842029; }

@@ -1,0 +1,17 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Stop alert | GreenVasa{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-md rounded-2xl border border-stone-200 bg-white p-6 text-center">
+  {% if confirm %}
+    <h1 class="text-xl font-extrabold text-slate-900">Stop this alert?</h1>
+    <p class="mt-2 text-sm text-slate-600">{{ confirm.category.name|default:"All categories" }}{% if confirm.keyword %} &middot; "{{ confirm.keyword }}"{% endif %}</p>
+    <form method="post" class="mt-4">{% csrf_token %}<button class="rounded-xl bg-emerald-700 px-5 py-3 font-bold text-white">Yes, stop emails</button></form>
+  {% elif request.method == "POST" %}
+    <h1 class="text-xl font-extrabold text-slate-900">Alert stopped</h1>
+    <p class="mt-2 text-sm text-slate-600">You will not get emails for this alert any more.</p>
+  {% else %}
+    <h1 class="text-xl font-extrabold text-slate-900">Link not valid</h1>
+    <p class="mt-2 text-sm text-slate-600">This alert may already be removed.</p>
+  {% endif %}
+</div>
+{% endblock %}

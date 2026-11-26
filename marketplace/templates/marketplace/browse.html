@@ -1,0 +1,174 @@
+<section id="browse">
+  <section class="home-band home-category-band" aria-labelledby="category-heading">
+    <div class="home-container home-container--wide py-6 sm:py-8">
+      <div class="category-heading-row">
+        <h2 id="category-heading" class="mb-3 font-heading text-base font-bold text-slate-900 sm:text-lg">Explore categories</h2>
+        {% if has_more_categories or categories|length > 7 and request.resolver_match.url_name == "home" or categories|length > 7 and request.resolver_match.url_name == "city_home" %}
+          <a href="{% url 'categories' %}" class="category-see-all inline-flex items-center gap-2 rounded-xl border border-emerald-700 px-4 py-2.5 text-sm font-bold text-emerald-800 transition hover:bg-emerald-50">
+            See all categories <span aria-hidden="true">→</span>
+          </a>
+        {% endif %}
+      </div>
+      <div class="category-scroll flex gap-4 overflow-x-auto pb-2" aria-label="Browse by category">
+        <a href="{% url 'city_home' city_slug=city.slug %}?q={{ search_query|urlencode }}{% if filters.area %}&amp;area={{ filters.area|urlencode }}{% endif %}{% if filters.min_price %}&amp;min_price={{ filters.min_price|urlencode }}{% endif %}{% if filters.max_price %}&amp;max_price={{ filters.max_price|urlencode }}{% endif %}{% if filters.condition %}&amp;condition={{ filters.condition|urlencode }}{% endif %}#browse" hx-get="{% url 'city_home' city_slug=city.slug %}?q={{ search_query|urlencode }}{% if filters.area %}&amp;area={{ filters.area|urlencode }}{% endif %}{% if filters.min_price %}&amp;min_price={{ filters.min_price|urlencode }}{% endif %}{% if filters.max_price %}&amp;max_price={{ filters.max_price|urlencode }}{% endif %}{% if filters.condition %}&amp;condition={{ filters.condition|urlencode }}{% endif %}#browse" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" class="category-icon-link {% if not active_category %}chip-active{% endif %}" {% if not active_category %}aria-current="page"{% endif %} aria-label="All" title="All">
+          <span class="category-icon-circle text-2xl">🛍️</span>
+          <span class="category-icon-label" title="All">All</span>
+        </a>
+        {% for category in categories %}
+          <a href="{% url 'category_listings' city_slug=city.slug category_slug=category.slug %}?q={{ search_query|urlencode }}{% if filters.area %}&amp;area={{ filters.area|urlencode }}{% endif %}{% if filters.min_price %}&amp;min_price={{ filters.min_price|urlencode }}{% endif %}{% if filters.max_price %}&amp;max_price={{ filters.max_price|urlencode }}{% endif %}{% if filters.condition %}&amp;condition={{ filters.condition|urlencode }}{% endif %}#listing-results" hx-get="{% url 'category_listings' city_slug=city.slug category_slug=category.slug %}?q={{ search_query|urlencode }}{% if filters.area %}&amp;area={{ filters.area|urlencode }}{% endif %}{% if filters.min_price %}&amp;min_price={{ filters.min_price|urlencode }}{% endif %}{% if filters.max_price %}&amp;max_price={{ filters.max_price|urlencode }}{% endif %}{% if filters.condition %}&amp;condition={{ filters.condition|urlencode }}{% endif %}#listing-results" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML show:#listing-results:top" hx-push-url="true" class="category-icon-link {% if active_category == category or active_category.parent == category %}chip-active{% endif %}" {% if active_category == category or active_category.parent == category %}aria-current="page"{% endif %} aria-label="{{ category.name }}" title="{{ category.name }}">
+            <span class="category-icon-circle">
+              <span class="text-2xl" aria-hidden="true">{{ category.icon }}</span>
+            </span>
+            <span class="category-icon-label" title="{{ category.name }}">{{ category.name }}</span>
+          </a>
+        {% endfor %}
+      </div>
+      <div id="category-tooltip" role="tooltip" aria-hidden="true" class="category-tooltip pointer-events-none fixed z-[9999] whitespace-nowrap text-white text-xs opacity-0 transition-opacity duration-150"></div>
+      <script>
+        (function initCategoryTooltipsInline() {
+          if (window.__categoryTooltipInitialized) return;
+          window.__categoryTooltipInitialized = true;
+
+          function getTip() {
+            var t = document.getElementById('category-tooltip');
+            if (!t) {
+              t = document.createElement('div');
+              t.id = 'category-tooltip';
+              t.setAttribute('role', 'tooltip');
+              t.setAttribute('aria-hidden', 'true');
+              t.className = 'category-tooltip pointer-events-none fixed z-[9999] whitespace-nowrap text-white text-xs opacity-0 transition-opacity duration-150';
+              document.body.appendChild(t);
+            } else if (t.parentElement !== document.body) {
+              document.body.appendChild(t);
+            }
+            return t;
+          }
+
+          var active = null;
+
+          function isTruncated(label) {
+            if (!label) return false;
+            return label.scrollWidth > label.clientWidth;
+          }
+
+          function updateAll() {
+            var section = document.querySelector('.home-category-band');
+            if (!section) return;
+            section.querySelectorAll('.category-icon-label').forEach(function(label) {
+              label.dataset.truncated = isTruncated(label) ? 'true' : 'false';
+            });
+          }
+
+          function pos(link, tip) {
+            if (!link || !tip) return;
+            var r = link.getBoundingClientRect();
+            var tw = tip.offsetWidth;
+            var th = tip.offsetHeight;
+            var pad = 8;
+            var left = r.left + (r.width - tw) / 2;
+            if (left < pad) left = pad;
+            else if (left + tw > window.innerWidth - pad) left = window.innerWidth - pad - tw;
+            var top = r.top - th - 6;
+            if (top < pad) top = r.bottom + 6;
+            tip.style.left = Math.round(left) + 'px';
+            tip.style.top = Math.round(top) + 'px';
+          }
+
+          function show(link) {
+            var label = link.querySelector('.category-icon-label');
+            if (!label) return;
+            if (!isTruncated(label) && label.dataset.truncated !== 'true') return;
+            var text = label.getAttribute('title') || link.getAttribute('title') || label.textContent.trim();
+            if (!text) return;
+            var tip = getTip();
+            tip.textContent = text;
+            active = link;
+            pos(link, tip);
+            tip.classList.add('is-visible');
+          }
+
+          function hide(link) {
+            if (active && (!link || active === link)) {
+              active = null;
+              var tip = document.getElementById('category-tooltip');
+              if (tip) tip.classList.remove('is-visible');
+            }
+          }
+
+          document.addEventListener('mouseover', function(e) {
+            var link = e.target.closest && e.target.closest('.home-category-band .category-icon-link');
+            if (link) show(link);
+          });
+          document.addEventListener('mouseout', function(e) {
+            var link = e.target.closest && e.target.closest('.home-category-band .category-icon-link');
+            if (link && (!e.relatedTarget || !link.contains(e.relatedTarget))) hide(link);
+          });
+          document.addEventListener('focusin', function(e) {
+            var link = e.target.closest && e.target.closest('.home-category-band .category-icon-link');
+            if (link) show(link);
+          });
+          document.addEventListener('focusout', function(e) {
+            var link = e.target.closest && e.target.closest('.home-category-band .category-icon-link');
+            if (link && (!e.relatedTarget || !link.contains(e.relatedTarget))) hide(link);
+          });
+          document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') hide();
+          });
+          window.addEventListener('scroll', function() {
+            if (active) pos(active, document.getElementById('category-tooltip'));
+          }, { passive: true, capture: true });
+          window.addEventListener('resize', function() {
+            updateAll();
+            if (active) pos(active, document.getElementById('category-tooltip'));
+          });
+          window.addEventListener('load', updateAll);
+          if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(updateAll);
+          }
+          document.body.addEventListener('htmx:afterSettle', updateAll);
+
+          updateAll();
+          getTip();
+        })();
+      </script>
+    </div>
+  </section>
+  <section class="home-band home-listings-band" aria-labelledby="listing-heading">
+    <div class="home-container py-6 sm:py-8">
+      <p class="mb-2 text-xs font-bold uppercase tracking-[.14em] text-emerald-700">Picked from your neighbourhood</p>
+      <details open class="mb-4 rounded-xl border border-stone-200 px-4 py-3" style="background-color:#E8F5EC">
+        <summary class="cursor-pointer text-sm font-bold text-slate-700">Filter listings</summary>
+        <form method="get" action="{{ request.path }}#browse" hx-get="{{ request.path }}#browse" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#listing-loading" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+          {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+          <label class="text-xs font-semibold text-slate-600">Min price<input type="number" min="0" name="min_price" value="{{ filters.min_price }}" class="field-control mt-1" placeholder="₹"></label>
+          <label class="text-xs font-semibold text-slate-600">Max price<input type="number" min="0" name="max_price" value="{{ filters.max_price }}" class="field-control mt-1" placeholder="₹"></label>
+          <label class="text-xs font-semibold text-slate-600">Condition<select name="condition" class="field-control mt-1"><option value="">Any condition</option>{% for value,label in condition_choices %}{% if value != "like_new" %}<option value="{{ value }}" {% if filters.condition == value %}selected{% endif %}>{{ label }}</option>{% endif %}{% endfor %}</select></label>
+          {% if city and societies %}
+          <label class="text-xs font-semibold text-slate-600">Area<select id="browse-area" name="area" class="field-control mt-1" aria-label="Filter by area" hx-get="{{ request.path }}#browse" hx-include="closest form" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" hx-trigger="change"><option value="" {% if not filters.area %}selected{% endif %}>All {{ city.name }}</option>{% for society in societies %}<option value="{{ society.name }}" {% if filters.area == society.name %}selected{% endif %}>{{ society.name }}</option>{% endfor %}</select></label>
+          {% endif %}
+          <div class="flex items-end gap-2"><button class="flex-1 rounded-xl bg-emerald-700 px-4 py-3 font-bold text-white">Apply</button><a href="{{ request.path }}#browse" class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-emerald-50">Reset</a></div>
+        </form>
+      </details>
+      <div id="listing-loading" class="htmx-indicator mb-4" role="status" aria-live="polite">
+        <span class="sr-only">Loading listings</span>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-5 xl:grid-cols-5">
+          {% for _ in "1234" %}
+            <div class="listing-skeleton-card" aria-hidden="true">
+              <div class="skeleton-shimmer aspect-[4/3] rounded-lg"></div>
+              <div class="space-y-2 p-2 pt-3">
+                <div class="skeleton-shimmer h-5 w-1/3 rounded"></div>
+                <div class="skeleton-shimmer h-4 w-4/5 rounded"></div>
+                <div class="skeleton-shimmer h-3 w-1/2 rounded"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% include "marketplace/listing_grid.html" %}
+    </div>
+  </section>
+</section>
+
+
+

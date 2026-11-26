@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="960" x2="960" y2="760" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7BB5B1"/>
+      <stop offset=".52" stop-color="#E9B99A"/>
+      <stop offset="1" stop-color="#F5D6A9"/>
+    </linearGradient>
+    <linearGradient id="lake" x1="960" x2="960" y1="560" y2="1080" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#609C99"/>
+      <stop offset=".48" stop-color="#367B7C"/>
+      <stop offset="1" stop-color="#245E68"/>
+    </linearGradient>
+    <linearGradient id="hills" x1="960" x2="960" y1="310" y2="700" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#547D68"/>
+      <stop offset="1" stop-color="#294F49"/>
+    </linearGradient>
+    <linearGradient id="shore" x1="960" x2="960" y1="470" y2="790" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#627F59"/>
+      <stop offset="1" stop-color="#365443"/>
+    </linearGradient>
+    <linearGradient id="facade" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#F7D49A"/>
+      <stop offset="1" stop-color="#D99D76"/>
+    </linearGradient>
+    <pattern id="water-lines" width="180" height="52" patternUnits="userSpaceOnUse">
+      <path d="M12 17h74m40 0h32M44 41h93" stroke="#C1E0D3" stroke-opacity=".19" stroke-width="3" stroke-linecap="round"/>
+    </pattern>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1920v1080H0z"/>
+  <circle cx="1470" cy="248" r="95" fill="#FFE5B5" fill-opacity=".72"/>
+  <path fill="#F7E5C5" fill-opacity=".22" d="M0 414c216-63 356-44 559-3 238 48 358-35 569-53 258-21 442 67 792 11v217H0V414Z"/>
+  <path fill="#75937A" fill-opacity=".78" d="m0 527 143-108 117 45 150-138 108 69 137-133 162 122 149-92 143 100 130-79 119 90 132-59 130 78 100-42v376H0V527Z"/>
+  <path fill="url(#hills)" d="m0 596 181-106 110 37 148-120 128 91 142-144 143 105 129-92 137 112 112-66 132 91 112-52 126 78 90-29v317H0V596Z"/>
+  <path fill="#6F8560" d="M0 617c170-41 232-20 354 8 147 34 248-51 367-49 140 2 188 63 326 38 172-31 258-64 408-21 165 47 268 41 465-8v238H0V617Z"/>
+  <path fill="url(#shore)" d="M0 685c147-52 266-60 395-40 133 20 189 3 315-31 144-39 212-24 339 3 128 28 216 12 337-25 172-52 331 2 534 43v201H0V685Z"/>
+  <path fill="url(#lake)" d="M0 777c202-59 353-49 526-7 169 41 302 12 442-15 157-30 262-7 405 30 157 40 327 30 547-38v333H0V777Z"/>
+  <path fill="url(#water-lines)" d="M0 777h1920v303H0z"/>
+  <path stroke="#E4D2A9" stroke-opacity=".72" stroke-width="8" d="M110 790c204-52 316-42 432-17m791 43c191 45 337 44 505-1"/>
+  <g stroke="#493F36" stroke-width="5" stroke-linejoin="round">
+    <path fill="#D98D6E" d="m476 643 40-48 41 48v99h-81v-99Z"/>
+    <path fill="url(#facade)" d="m508 612 46-59 47 59v120h-93V612Z"/>
+    <path fill="#D57D65" d="m559 637 42-49 43 49v91h-85v-91Z"/>
+    <path fill="#E8B27C" d="m604 600 51-62 50 62v131H604V600Z"/>
+    <path fill="#CC8066" d="m655 624 43-52 43 52v96h-86v-96Z"/>
+    <path fill="#F0C68D" d="m700 589 54-66 54 66v151H700V589Z"/>
+    <path fill="#D98D6E" d="m765 621 44-53 44 53v98h-88v-98Z"/>
+    <path fill="#E7B47E" d="m818 603 49-60 49 60v126h-98V603Z"/>
+    <path fill="#C97A67" d="m887 638 43-52 43 52v92h-86v-92Z"/>
+    <path fill="#F1C88D" d="m937 610 51-61 51 61v130H937V610Z"/>
+    <path fill="#D88B6C" d="m1024 639 43-51 43 51v94h-86v-94Z"/>
+    <path fill="#EDBD83" d="m1070 609 49-59 49 59v126h-98V609Z"/>
+    <path fill="#D37F67" d="m1155 641 44-52 44 52v91h-88v-91Z"/>
+    <path fill="#F0C68E" d="m1200 615 48-57 48 57v119h-96V615Z"/>
+    <path fill="#D68A6B" d="m1284 651 40-47 41 47v78h-81v-78Z"/>
+  </g>
+  <g fill="#4B6570" stroke="#493F36" stroke-width="4">
+    <path d="M519 642h18v27h-18zm49-1h18v29h-18zm50-5h19v30h-19zm51 4h19v30h-19zm65-9h19v31h-19zm64 3h18v31h-18zm54-6h18v30h-18zm74 9h19v31h-19zm70-7h19v31h-19zm72 10h18v31h-18zm58-5h19v31h-19zm76 8h19v29h-19zm66-6h18v29h-18z"/>
+  </g>
+  <path fill="#F3E4C5" d="M450 742c192-25 348-10 519 8 179 19 374-16 524-2l34 26c-184 16-352 34-564 18-216-16-338-30-495-9l-18-41Z"/>
+  <path fill="#36594C" d="M0 896c179-75 327-61 468 12 117 60 196 89 322 51 136-40 247-29 382 33 168 78 375 67 748-12v100H0V896Z"/>
+  <g fill="#264A40">
+    <path d="M121 803h24v112h-24z"/><path d="m91 827 42-103 43 103H91Zm18-34h47v9h-47Zm-9 25h65v9h-65Z"/>
+    <path d="M1768 770h25v143h-25z"/><path d="m1734 800 46-113 47 113h-93Zm17-37h59v10h-59Zm-10 27h79v10h-79Z"/>
+    <path d="M1580 842h19v90h-19z"/><path d="m1553 861 36-89 37 89h-73Z"/>
+  </g>
+  <path fill="#F6D6A8" fill-opacity=".2" d="M0 0h1920v1080H0z"/>
+</svg>

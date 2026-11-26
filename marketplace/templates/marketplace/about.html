@@ -1,0 +1,56 @@
+{% extends "marketplace/base.html" %}
+{% block title %}About Us | GreenVasa{% endblock %}
+
+{% block content %}
+<article class="mx-auto max-w-5xl py-5 sm:py-10">
+  <header class="border-l-4 border-emerald-700 bg-white px-5 py-6 sm:px-8 sm:py-8">
+  <div class="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
+    <span>🌿</span> Community-First Marketplace
+  </div>
+  <h1 class="mt-3 font-heading text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">About GreenVasa</h1>
+  
+  <p class="mt-5 max-w-3xl text-xl leading-8 text-slate-700">
+    GreenVasa is a hyper-local, community-driven classifieds marketplace designed to make buying and selling pre-loved items simple, safe, and sustainable among neighbours.
+  </p>
+  </header>
+
+  <div class="grid gap-4 sm:grid-cols-3" style="margin-block:3.5rem">
+    <div class="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div class="text-2xl">♻️</div>
+      <p class="mb-2 text-xs font-extrabold tracking-[.16em] text-emerald-800">01</p>
+      <h3 class="mt-2 text-lg font-bold text-slate-900">Zero Waste & Circular</h3>
+      <p class="mt-2 text-sm leading-6 text-slate-700">Give quality furniture, vehicles, appliances, and gear a second life within your local town instead of sending them to landfills.</p>
+    </div>
+    <div class="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div class="text-2xl">🤝</div>
+      <p class="mb-2 text-xs font-extrabold tracking-[.16em] text-emerald-800">02</p>
+      <h3 class="mt-2 text-lg font-bold text-slate-900">Neighbourhood Trust</h3>
+      <p class="mt-2 text-sm leading-6 text-slate-700">Phone-verified accounts and locality-based listings mean you deal with real neighbours right down the street.</p>
+    </div>
+    <div class="flex h-full flex-col justify-between rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
+      <div class="text-2xl">💸</div>
+      <p class="mb-2 text-xs font-extrabold tracking-[.16em] text-emerald-800">03</p>
+      <h3 class="mt-2 text-lg font-bold text-slate-900">100% Free & Direct</h3>
+      <p class="mt-2 text-sm leading-6 text-slate-700">No listing fees, no middleman cuts, and no payment hold-ups. You connect and settle transactions directly.</p>
+    </div>
+  </div>
+
+  <section class="mt-12 bg-white px-5 py-6 sm:mt-14 sm:px-8 sm:py-8">
+  <h2 class="font-heading text-2xl font-extrabold text-slate-900">Our Vision for City-Ready Living</h2>
+  <p class="mt-3 leading-7 text-slate-600">
+    GreenVasa was built from the ground up with a city-ready modular architecture. Whether you are living in a planned hillside community like Lavasa or vibrant city sectors across India, GreenVasa adapts to your specific city and localities.
+  </p>
+  <p class="mt-3 leading-7 text-slate-600">
+    By keeping commerce strictly peer-to-peer and local, we eliminate unnecessary packaging, long-distance courier transit, and impersonal transactions.
+  </p>
+  </section>
+
+  <div class="mt-10 border-l-4 border-emerald-700 bg-white px-5 py-5 sm:px-8">
+    <h3 class="text-lg font-bold text-emerald-950">Important Notice on Platform Scope</h3>
+    <p class="mt-2 text-sm leading-relaxed text-emerald-900">
+      GreenVasa operates solely as an introduction service to connect local buyers and sellers. We do not participate in payments, delivery, vehicle transfers (RTO paperwork), or warranty guarantees. Please review our <a href="{% url 'terms' %}" class="font-bold underline hover:text-emerald-700">Terms of Use</a> and <a href="{% url 'safety_tips' %}" class="font-bold underline hover:text-emerald-700">Safety Tips</a> before transacting.
+    </p>
+  </div>
+</article>
+{% endblock %}
+

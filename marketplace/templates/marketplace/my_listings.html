@@ -1,0 +1,64 @@
+{% extends "marketplace/base.html" %}
+{% load icons %}
+{% block title %}My listings | GreenVasa
+{% endblock %}
+{% block content %}
+<div class="account-compact-page">
+<div class="flex w-full items-center justify-end gap-3" style="width:100%;justify-content:flex-end">
+
+  <div class="ml-auto flex flex-wrap justify-end gap-2">
+    <a href="{% url 'report_buyer' %}" class="inline-flex items-center gap-1.5 rounded-xl border border-red-200 px-3 py-3 text-sm font-semibold text-red-700">{% icon "flag" "1.1rem" %} Report a buyer</a>
+  </div>
+  {% if user.seller_profile.safety_hold %}
+    <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">Your listings are hidden while the safety team reviews reports. You cannot publish or reactivate listings until an admin completes the review.</div>
+  {% endif %}
+</div>
+{% if listings %}
+  <div id="my-listings-results" class="mt-6 space-y-3">
+    {% for listing in listings %}
+      <article class="flex flex-col gap-4 rounded-2xl border border-stone-200 bg-white p-4 sm:flex-row sm:items-center">
+        <a href="{{ listing.get_absolute_url }}" class="flex min-w-0 flex-1 items-center gap-4">
+          {% with photo=listing.images.all|first %}<span class="listing-card-sold-photo block h-20 w-24 shrink-0 rounded-xl" {% if listing.status == "sold" %}data-sold-listing="{{ listing.pk }}"{% endif %}>{% if photo %}<img src="{{ photo.image.url }}" alt="" class="h-full w-full rounded-xl object-cover">{% else %}<span class="grid h-full w-full place-items-center rounded-xl bg-stone-100 text-3xl">{{ listing.category.icon }}</span>{% endif %}{% if listing.status == "sold" %}<span class="listing-card-sold-stamp">SOLD</span>{% endif %}</span>{% endwith %}
+          <div class="min-w-0"><h2 class="truncate font-bold text-slate-900">{{ listing.title }}</h2><p class="font-extrabold text-emerald-800">{% if listing.price == 0 %}Free{% else %}₹{{ listing.price }}{% endif %}</p><p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500"><span class="flex items-center gap-1"><span class="text-lake">{% icon "pin" "0.95rem" %}</span>{{ listing.city.name }}</span><span class="listing-badge {% if listing.status == 'sold' %}bg-slate-900 text-white{% elif listing.price == 0 %}bg-emerald-50 text-emerald-800{% else %}bg-stone-100 text-slate-600{% endif %}">{% if listing.status == "sold" %}Sold{% elif listing.price == 0 %}Free{% else %}{{ listing.get_status_display }}{% endif %}</span></p><p class="mt-1 text-[11px] font-semibold text-amber-800">Never pay in advance. Pay only after you inspect the item.</p></div>
+        </a>
+        <div class="flex flex-wrap gap-2">
+          <a href="{% url 'edit_listing' city_slug=listing.city.slug listing_id=listing.pk %}" class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold">{% icon "edit" "1.05rem" %} Edit</a>
+          {% if listing.status == "active" %}
+            <form method="post" action="{% url 'update_listing_status' listing_id=listing.pk status='sold' %}" data-mark-listing-sold="{{ listing.pk }}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800">{% icon "check" "1.05rem" %} Mark sold</button></form>
+            <form method="post" action="{% url 'update_listing_status' listing_id=listing.pk status='hidden' %}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2 text-sm font-semibold">{% icon "eye-off" "1.05rem" %} Hide</button></form>
+          {% else %}
+            <form method="post" action="{% url 'update_listing_status' listing_id=listing.pk status='active' %}">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-700 px-3 py-2 text-sm font-semibold text-emerald-800">{% icon "undo" "1.05rem" %} Make active</button></form>
+          {% endif %}
+          <form method="post" action="{% url 'delete_listing' listing_id=listing.pk %}" data-auth-confirm="Delete this listing? This cannot be undone." data-auth-confirm-action="Delete">{% csrf_token %}<button class="inline-flex items-center gap-1.5 rounded-lg border border-red-200 px-3 py-2 text-sm font-semibold text-red-700">{% icon "trash" "1.05rem" %} Delete</button></form>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+    <nav class="listing-pagination" aria-label="My listings pages">
+      {% if previous_url %}<a href="{{ previous_url }}#my-listings-results" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">Previous</a>{% else %}<span></span>{% endif %}
+      <div class="listing-pagination__center"><div class="listing-pagination__pages" aria-label="Select a page">
+        {% for page_link in page_links %}{% if page_link.ellipsis %}<span class="listing-pagination__ellipsis" aria-hidden="true">&hellip;</span>{% elif page_link.current %}<span class="listing-pagination__number is-current" aria-current="page">{{ page_link.number }}</span>{% else %}<a href="{{ page_link.url }}#my-listings-results" class="listing-pagination__number" aria-label="Go to page {{ page_link.number }}">{{ page_link.number }}</a>{% endif %}{% endfor %}
+      </div><span class="listing-pagination__count">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></div>
+      {% if next_url %}<a href="{{ next_url }}#my-listings-results" class="rounded-xl border border-stone-300 bg-white px-4 py-2 font-semibold text-slate-700">Next</a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="mt-6 rounded-2xl border border-dashed border-stone-300 bg-white px-5 py-12 text-center"><h2 class="font-bold">You have not posted anything yet</h2><p class="mt-1 text-sm text-slate-500">Give a good item a new home.</p></div>
+{% endif %}
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+
+

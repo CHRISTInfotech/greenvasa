@@ -1,0 +1,81 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Terms of Use | GreenVasa{% endblock %}
+
+{% block content %}
+<style>
+  .terms-page { max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid #edf0ed; border-radius: 1rem; background: #fff; color: #101828; }
+  .terms-hero { position: relative; display: flex; align-items: center; min-height: 10.5rem; padding: 1.5rem 2.5rem; overflow: hidden; border: 1px solid #d7eed4; border-radius: 1rem; background: linear-gradient(105deg,#f1f8ef 0%,#f7faf6 58%,#eef6eb 100%); }
+  .terms-hero-copy { position: relative; z-index: 1; max-width: 48rem; }
+  .terms-kicker { display: inline-block; padding: .25rem .8rem; border-radius: 999px; background: #268638; color: white; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+  .terms-hero h1 { margin: .3rem 0 0; color: #104225; font-size: clamp(2.3rem,5vw,3.25rem); font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  .terms-updated { display: inline-flex; align-items: center; gap: .4rem; margin-top: .45rem; padding: .25rem .65rem; border-radius: 999px; background: #d9f0d2; color: #103d25; font-size: .85rem; font-weight: 600; }
+  .terms-hero p { margin: .45rem 0 0; font-size: 1rem; }
+  .terms-hero-art { position: absolute; right: 7%; bottom: -.5rem; color: #16813d; font-size: 7rem; opacity: .82; }
+  .terms-layout { display: grid; grid-template-columns: 16rem minmax(0,1fr); gap: 1rem; align-items: start; margin-top: 1rem; }
+  .terms-toc { position: sticky; top: 1rem; padding: 1rem; border: 1px solid #d8ebd4; border-radius: .9rem; background: #f8faf8; }
+  .terms-toc h2 { display: flex; align-items: center; gap: .6rem; margin: 0 0 .75rem; color: #123c2c; font-size: 1rem; font-weight: 800; }
+  .terms-toc ol { display: grid; gap: .15rem; margin: 0; padding: 0; list-style: none; }
+  .terms-toc a { display: flex; align-items: flex-start; gap: .65rem; padding: .45rem .35rem; border-radius: .5rem; color: #172033; font-size: .85rem; line-height: 1.25; text-decoration: none; }
+  .terms-toc a:hover { background: #e2f2dc; }
+  .terms-toc-number { display: grid; flex: 0 0 1.3rem; height: 1.3rem; place-items: center; border-radius: 50%; background: #288b37; color: white; font-size: .72rem; font-weight: 800; }
+  .terms-main { min-width: 0; }
+  .terms-disclaimer { display: grid; grid-template-columns: 6rem minmax(0,1fr); gap: 1rem; align-items: center; padding: 1rem 1.25rem; border: 1px solid #d4ebce; border-radius: .9rem; background: #f3f8f1; }
+  .terms-disclaimer-icon { display: grid; min-height: 5.5rem; place-items: center; border-right: 1px solid #438052; color: #16813d; font-size: 3.7rem; }
+  .terms-disclaimer h2 { margin: 0; color: #103d25; font-size: 1.05rem; font-weight: 800; }
+  .terms-disclaimer p { margin: .25rem 0 0; font-size: .94rem; line-height: 1.4; }
+  .terms-notice { margin-top: .55rem; padding: .65rem 1rem; border: 1px solid #d4ebce; border-radius: .75rem; background: #f5f8f3; font-size: .83rem; line-height: 1.4; }
+  .terms-sections { margin-top: .45rem; }
+  .terms-section { display: grid; grid-template-columns: 3.6rem minmax(0,1fr); gap: 1rem; padding: .9rem 0; border-bottom: 1px solid #dce4e4; scroll-margin-top: 1rem; }
+  .terms-section:last-child { border-bottom: 0; }
+  .terms-section-icon { display: grid; width: 3.2rem; height: 3.2rem; place-items: center; border-radius: 50%; background: #f0f5ef; color: #16813d; font-size: 1.7rem; }
+  .terms-section h2 { margin: .1rem 0 .4rem; color: #12343b; font-size: 1rem; font-weight: 800; line-height: 1.25; }
+  .terms-section p,.terms-section li { font-size: .9rem; line-height: 1.5; }
+  .terms-section p { margin: .35rem 0 0; }
+  .terms-section ul { margin: .45rem 0; padding-left: 1.1rem; }
+  .terms-section li::marker { color: #17813b; }
+  .terms-section a { color: #14532d; font-weight: 700; text-decoration: underline; }
+  .terms-related { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: .75rem; padding: .7rem 1rem; border: 1px solid #d8ebd4; border-radius: .8rem; background: #f3f8f1; }
+  .terms-related a { display: flex; align-items: center; gap: .65rem; color: #123c2c; font-weight: 800; text-decoration: none; }
+  .terms-related-icon { font-size: 1.4rem; }
+  .terms-related small { display: block; font-size: .72rem; font-weight: 400; }
+  @media(max-width:760px) { .terms-layout { grid-template-columns: 1fr; } .terms-toc { position: static; } .terms-toc ol { grid-template-columns: repeat(2,minmax(0,1fr)); } .terms-hero-art { right: 2%; opacity: .22; } }
+  @media(max-width:480px) { .terms-hero { min-height: 9rem; padding: 1.1rem; } .terms-hero-art { font-size: 4rem; } .terms-toc ol { grid-template-columns: 1fr; } .terms-disclaimer { grid-template-columns: 3.4rem minmax(0,1fr); gap: .7rem; padding: .8rem; } .terms-disclaimer-icon { min-height: 4rem; font-size: 2.5rem; } .terms-section { grid-template-columns: 2.7rem minmax(0,1fr); gap: .6rem; } .terms-section-icon { width: 2.5rem; height: 2.5rem; font-size: 1.3rem; } .terms-related { grid-template-columns: 1fr; } }
+</style>
+<article class="terms-page">
+  <header class="terms-hero">
+    <div class="terms-hero-copy"><span class="terms-kicker">Legal &amp; Policies</span><h1>Terms of Use</h1><span class="terms-updated">&#128197; Last updated: November 2026</span><p>Please review the terms that apply when using <strong>GreenVasa.</strong></p></div>
+    <div class="terms-hero-art" aria-hidden="true">&#128203; &#10004;</div>
+  </header>
+
+  <div class="terms-layout">
+    <nav class="terms-toc" aria-label="Table of contents"><h2><span aria-hidden="true">&#128196;</span> Table of Contents</h2><ol>
+      <li><a href="#nature"><span class="terms-toc-number">1</span>Nature of the Service</a></li>
+      <li><a href="#transactions"><span class="terms-toc-number">2</span>Transactions Disclaimer &amp; Absence of Liability</a></li>
+      <li><a href="#vehicles"><span class="terms-toc-number">3</span>Vehicles &amp; RTO Paperwork Disclaimer</a></li>
+      <li><a href="#contact-details"><span class="terms-toc-number">4</span>Shared Contact Details &amp; Privacy Disclaimer</a></li>
+      <li><a href="#eligibility"><span class="terms-toc-number">5</span>User Eligibility &amp; Account Security</a></li>
+      <li><a href="#prohibited"><span class="terms-toc-number">6</span>Prohibited Content &amp; Account Termination</a></li>
+      <li><a href="#indemnity"><span class="terms-toc-number">7</span>Indemnity &amp; Limitation of Liability</a></li>
+      <li><a href="#governing-law"><span class="terms-toc-number">8</span>Governing Law &amp; Jurisdiction</a></li>
+    </ol></nav>
+
+    <main class="terms-main">
+      <section class="terms-disclaimer"><div class="terms-disclaimer-icon" aria-hidden="true">&#9989;</div><div><h2>Crucial Platform Disclaimer</h2><p>GreenVasa operates solely as an online classifieds bulletin board to connect local buyers and sellers. <strong>GreenVasa only connects buyers and sellers and is not responsible for transactions, RTO paperwork or how users use shared contact details.</strong></p></div></section>
+      <p class="terms-notice"><strong>&#9432; Notice:</strong> GreenVasa only connects buyers and sellers and is not responsible for transactions. Always inspect goods in person and verify official documentation. Meet locally. Buy thoughtfully. &#x267B;&#xFE0F;</p>
+
+      <div class="terms-sections">
+        <section class="terms-section" id="nature"><div class="terms-section-icon" aria-hidden="true">&#128101;</div><div><h2>1. Nature of the Service</h2><p>GreenVasa is an introduction platform connecting individuals residing in the same geographic city or locality. We provide a neutral space for registered neighbours to publish listings of pre-loved items and discover items available locally. We are not an auction house, marketplace retailer, financial intermediary, or delivery agent.</p></div></section>
+        <section class="terms-section" id="transactions"><div class="terms-section-icon" aria-hidden="true">&#9989;</div><div><h2>2. Transactions Disclaimer &amp; Absence of Liability</h2><p><strong>GreenVasa only connects buyers and sellers and is not responsible for transactions.</strong></p><p>GreenVasa does not process, handle, hold, or guarantee payments, funds, deposits, or token money. We do not inspect, verify, store, or warrant the quality, safety, genuineness, legal ownership, or condition of any item posted. Any transaction, sale, swap, or payment occurs solely and directly between the buyer and seller at their own risk. GreenVasa disclaims all liability for non-payment, defective items, fraud, or buyer/seller disputes.</p></div></section>
+        <section class="terms-section" id="vehicles"><div class="terms-section-icon" aria-hidden="true">&#128663;</div><div><h2>3. Vehicles &amp; RTO Paperwork Disclaimer</h2><p><strong>GreenVasa is not responsible for RTO paperwork, vehicle documentation, or registration compliance.</strong></p><p>In the case of motor vehicles, two-wheelers, or commercial vehicles listed on GreenVasa, the platform provides informational listings only. GreenVasa has no role, duty, or responsibility regarding:</p><ul><li>Transfer of vehicle ownership (RC Transfer) at the Regional Transport Office (RTO).</li><li>Submission, verification, or attestation of Forms 28, 29, 30, 31, or 35.</li><li>Hypothecation or bank loan termination clearance / No Objection Certificates (NOC).</li><li>Validity of insurance policies, road tax payments, or Pollution Under Control (PUC) certificates.</li><li>Mechanical roadworthiness, chassis/engine matching, or stolen vehicle verification.</li></ul><p>Buyers and sellers are strictly and exclusively responsible for executing and legally finalizing all documentation through official Parivahan/RTO channels prior to parting with funds or vehicles.</p></div></section>
+        <section class="terms-section" id="contact-details"><div class="terms-section-icon" aria-hidden="true">&#128222;</div><div><h2>4. Shared Contact Details &amp; Privacy Disclaimer</h2><p><strong>GreenVasa is not responsible for how users use shared contact details.</strong></p><p>When an authenticated user requests contact with a seller, GreenVasa displays the seller's telephone number to facilitate direct communication regarding the specific item. By using GreenVasa, you understand and acknowledge that users exchange contact details voluntarily. GreenVasa exercises no control over, and disclaims all liability for, how any user collects, stores, contacts, or misuses shared phone numbers, messaging applications, or identity details once disclosed.</p><p>Users must never harvest or misuse shared numbers for marketing, cold calls, or harassment. Any misuse reported will result in an immediate permanent ban on the offending phone number and referral to legal authorities where warranted.</p></div></section>
+        <section class="terms-section" id="eligibility"><div class="terms-section-icon" aria-hidden="true">&#128100;</div><div><h2>5. User Eligibility &amp; Account Security</h2><p>You must be at least 18 years of age and legally competent under the Indian Contract Act, 1872. You agree to register using your genuine email address and to provide your genuine, actively assigned Indian mobile phone number. You are solely responsible for maintaining the confidentiality of verification codes (OTPs) received.</p></div></section>
+        <section class="terms-section" id="prohibited"><div class="terms-section-icon" aria-hidden="true">&#9940;</div><div><h2>6. Prohibited Content &amp; Account Termination</h2><p>You agree not to list any items enumerated on our <a href="{% url 'prohibited_items' %}">Prohibited Items</a> page or post misleading, fraudulent, or offensive materials. GreenVasa administrators and moderators reserve the unilateral right to hide listings, place safety holds on profiles, reject submissions, and permanently ban phone numbers at any time without prior notice.</p></div></section>
+        <section class="terms-section" id="indemnity"><div class="terms-section-icon" aria-hidden="true">&#9878;</div><div><h2>7. Indemnity &amp; Limitation of Liability</h2><p>You agree to defend, indemnify, and hold harmless GreenVasa, its operators, administrators, moderators, and affiliates from and against any claims, damages, liabilities, costs, or losses arising from your listings, breach of these Terms, peer-to-peer interactions, or transactions.</p></div></section>
+        <section class="terms-section" id="governing-law"><div class="terms-section-icon" aria-hidden="true">&#9876;</div><div><h2>8. Governing Law &amp; Jurisdiction</h2><p>These Terms of Use shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or related to GreenVasa shall be subject to the exclusive jurisdiction of the competent courts in Maharashtra, India.</p></div></section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="terms-related" aria-label="Related links"><a href="{% url 'community_rules' %}"><span class="terms-related-icon" aria-hidden="true">&#9989;</span><span>Community Rules<small>Know our community guidelines</small></span></a><a href="{% url 'prohibited_items' %}"><span class="terms-related-icon" aria-hidden="true">&#9940;</span><span>Prohibited Items<small>See restricted items</small></span></a></nav>
+</article>
+{% endblock %}

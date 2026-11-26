@@ -1,0 +1,4 @@
+{% load icons %}<form method="post" action="{% url 'toggle_favorite' listing_id=listing.pk %}" hx-post="{% url 'toggle_favorite' listing_id=listing.pk %}" hx-target="this" hx-swap="outerHTML" class="listing-card-favorite absolute right-2 top-2 z-10" data-listing-favorite="{{ listing.pk }}">
+  {% csrf_token %}
+  <button aria-label="{% if is_favorite %}Remove from favourites{% else %}Add to favourites{% endif %}" class="listing-card-heart grid h-10 w-10 place-items-center rounded-full bg-white/95 shadow" style="{% if is_favorite %}color:#DC2626{% else %}color:#64748b{% endif %}" data-favorite="{% if is_favorite %}true{% else %}false{% endif %}">{% if is_favorite %}{% icon "heart" "1.35rem" solid=True %}{% else %}{% icon "heart" "1.35rem" %}{% endif %}</button>
+</form>

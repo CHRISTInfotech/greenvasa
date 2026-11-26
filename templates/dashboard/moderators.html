@@ -1,0 +1,128 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Moderator Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Staff & Moderator Management</h4>
+    <p class="text-muted small mb-0">Assign moderators to specific cities or grant global jurisdiction across all cities.</p>
+  </div>
+  <span class="badge bg-danger fs-6 px-3 py-2">
+    <i class="bi bi-shield-lock me-1"></i> Superadmin Access Only
+  </span>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Promote User to Moderator -->
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-person-plus-fill text-primary me-1"></i> Add / Promote Moderator</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'dashboard_moderators' %}">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_moderator">
+          
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Username or Email</label>
+            <input type="text" name="identifier" class="form-control form-control-sm" placeholder="Enter existing user username or email" required>
+            <div class="form-text small">User will be given staff access and moderation privileges.</div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">City Restriction</label>
+            <select name="city_id" class="form-select form-select-sm">
+              <option value="">All Cities (Global Moderator)</option>
+              {% for c in cities %}
+                <option value="{{ c.pk }}">{{ c.name }}</option>
+              {% endfor %}
+            </select>
+            <div class="form-text small">Moderator will be restricted to reviewing listings and reports from this city.</div>
+          </div>
+
+          <button type="submit" class="btn btn-sm btn-primary w-100">
+            <i class="bi bi-person-check me-1"></i> Promote to Moderator
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Staff & Moderators Table -->
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-dark me-1"></i> Active Staff & Moderators ({{ staff_users.count }})</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>User</th>
+                <th>Role</th>
+                <th>Assigned City Scope</th>
+                <th class="text-end">Update Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for u in staff_users %}
+                <tr>
+                  <td>
+                    <div class="fw-bold text-dark">{{ u.username }}</div>
+                    <small class="text-muted">{{ u.email|default:"No email" }}</small>
+                  </td>
+                  <td>
+                    {% if u.is_superuser %}
+                      <span class="badge bg-danger">Superadmin</span>
+                    {% else %}
+                      <span class="badge bg-info text-dark">Staff Moderator</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if u.is_superuser %}
+                      <span class="text-muted small"><em>All Cities (Superadmin)</em></span>
+                    {% elif u.moderator_profile.assigned_city %}
+                      <span class="badge bg-primary">
+                        <i class="bi bi-geo-alt-fill me-1"></i> {{ u.moderator_profile.assigned_city.name }}
+                      </span>
+                    {% else %}
+                      <span class="badge bg-secondary">All Cities</span>
+                    {% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if not u.is_superuser %}
+                      <form method="post" action="{% url 'dashboard_moderators' %}" class="d-inline-flex gap-1 align-items-center justify-content-end">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="assign_city">
+                        <input type="hidden" name="user_id" value="{{ u.pk }}">
+                        <select name="city_id" class="form-select form-select-sm" style="width: 140px;">
+                          <option value="">All Cities</option>
+                          {% for c in cities %}
+                            <option value="{{ c.pk }}" {% if u.moderator_profile.assigned_city_id == c.pk %}selected{% endif %}>{{ c.name }}</option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-xs btn-outline-primary py-1 px-2" title="Save city assignment">
+                          Save
+                        </button>
+                      </form>
+                    {% else %}
+                      <span class="text-muted small">-</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="4" class="text-center py-4 text-muted">No staff accounts found.</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

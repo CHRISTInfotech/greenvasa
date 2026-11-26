@@ -1,0 +1,25 @@
+{% extends "marketplace/base.html" %}
+{% load icons %}
+{% block title %}Buy & sell in {{ city.name }} | GreenVasa{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="home-hero__content home-container text-white">
+    <p class="mb-3 text-xs font-bold uppercase tracking-[.18em] text-emerald-100 sm:text-sm">Your neighbourhood marketplace</p>
+    <h1 class="home-hero__title max-w-3xl font-heading text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl"><span>Buy and sell in {{ city.name }},</span><span>neighbour to neighbour</span></h1>
+    <form id="search" method="get" action="{{ request.path }}#browse" hx-get="{{ request.path }}#browse" hx-target="#browse" hx-select="#browse" hx-swap="outerHTML" hx-push-url="true" hx-indicator="#listing-loading" autocomplete="off" class="home-search mt-6 flex min-w-0 items-center gap-2 rounded-2xl bg-white p-2 shadow-xl sm:mt-8 sm:max-w-3xl">
+      {% if active_category %}<input type="hidden" name="category" value="{{ active_category.slug }}">{% endif %}
+      {% if filters.area %}<input type="hidden" name="area" value="{{ filters.area }}">{% endif %}
+      {% if filters.min_price %}<input type="hidden" name="min_price" value="{{ filters.min_price }}">{% endif %}
+      {% if filters.max_price %}<input type="hidden" name="max_price" value="{{ filters.max_price }}">{% endif %}
+      {% if filters.condition %}<input type="hidden" name="condition" value="{{ filters.condition }}">{% endif %}
+      <label class="sr-only" for="home-search-input">Search Lavasa listings</label>
+      <span class="pl-2 text-slate-400">{% icon "search" "1.35rem" %}</span>
+      <input id="home-search-input" name="q" value="{{ search_query }}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="What are you looking for?" class="min-w-0 flex-1 rounded-xl border-0 px-2 py-3.5 text-base text-slate-900 placeholder:text-slate-400 focus:ring-0 sm:px-3">
+      <button class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-800 px-4 py-3.5 font-bold text-white transition hover:bg-emerald-900 sm:px-5">{% icon "search" "1.1rem" %}<span>Search</span></button>
+    </form>
+  </div>
+</section>
+
+{% include "marketplace/browse.html" %}
+{% endblock %}
+

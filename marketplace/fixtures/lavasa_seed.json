@@ -1,0 +1,84 @@
+[
+  {
+    "model": "marketplace.city",
+    "fields": {
+      "name": "Lavasa",
+      "slug": "lavasa",
+      "state": "Maharashtra",
+      "is_active": true
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Portofino Street",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Dasve Boulevard",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Dasve Circle",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Hill View Enclave",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "South Lake Promenade",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Village Walk",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Lakeside Enclave",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  },
+  {
+    "model": "marketplace.area",
+    "fields": {
+      "city": ["lavasa"],
+      "name": "Apollo Circle",
+      "is_active": true,
+      "created_at": "2026-01-01T00:00:00Z"
+    }
+  }
+]
+

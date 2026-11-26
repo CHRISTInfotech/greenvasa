@@ -1,0 +1,293 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Overview{% endblock %}
+
+{% block content %}
+<!-- Metric KPI Cards Row -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl">
+    <div class="kpi-card kpi-info">
+      <div class="kpi-title">
+        <span>Total Users</span>
+        <i class="bi bi-people fs-5 text-primary"></i>
+      </div>
+      <div class="kpi-value">{{ kpis.total_users }}</div>
+      <p class="kpi-desc">Registered seller profiles</p>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl">
+    <div class="kpi-card kpi-primary">
+      <div class="kpi-title">
+        <span>Active Listings</span>
+        <i class="bi bi-tag fs-5 text-emerald"></i>
+      </div>
+      <div class="kpi-value text-success">{{ kpis.total_listings }}</div>
+      <p class="kpi-desc">Live on marketplace</p>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl">
+    <div class="kpi-card kpi-success">
+      <div class="kpi-title">
+        <span>Sold Items</span>
+        <i class="bi bi-check2-circle fs-5 text-success"></i>
+      </div>
+      <div class="kpi-value">{{ kpis.sold_items }}</div>
+      <p class="kpi-desc">Successfully marked sold</p>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl">
+    <div class="kpi-card {% if kpis.open_reports > 0 %}kpi-danger{% else %}kpi-info{% endif %}">
+      <div class="kpi-title">
+        <span>Open Reports</span>
+        <i class="bi bi-flag-fill fs-5 text-danger"></i>
+      </div>
+      <div class="kpi-value {% if kpis.open_reports > 0 %}text-danger{% endif %}">{{ kpis.open_reports }}</div>
+      <p class="kpi-desc">Pending review</p>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl">
+    <div class="kpi-card {% if kpis.flagged_listings > 0 %}kpi-warning{% else %}kpi-info{% endif %}">
+      <div class="kpi-title">
+        <span>Flagged Listings</span>
+        <i class="bi bi-exclamation-triangle-fill fs-5 text-warning"></i>
+      </div>
+      <div class="kpi-value {% if kpis.flagged_listings > 0 %}text-warning{% endif %}">{{ kpis.flagged_listings }}</div>
+      <p class="kpi-desc">Banned word matches</p>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Navigation Action Bar -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+    <div class="d-flex align-items-center gap-2">
+      <span class="fw-semibold text-secondary small text-uppercase">Quick Actions:</span>
+      <a href="{% url 'dashboard_moderation' %}" class="btn btn-sm btn-outline-warning">
+        <i class="bi bi-shield-exclamation me-1"></i> Review Flagged Queue ({{ kpis.flagged_listings }})
+      </a>
+      <a href="{% url 'dashboard_reports' %}" class="btn btn-sm btn-outline-danger">
+        <i class="bi bi-flag me-1"></i> Process Reports ({{ kpis.open_reports }})
+      </a>
+      <a href="{% url 'dashboard_users' %}" class="btn btn-sm btn-outline-primary">
+        <i class="bi bi-people me-1"></i> User Management
+      </a>
+      <a href="{% url 'dashboard_catalog' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-plus-circle me-1"></i> Add Category / Area
+      </a>
+    </div>
+    {% if assigned_city %}
+      <span class="badge bg-light text-dark border">
+        Scoped to <strong>{{ assigned_city.name }}</strong>
+      </span>
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Recent Flagged / Reported Listings -->
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-bold">
+          <i class="bi bi-shield-exclamation text-warning me-2"></i> Flagged & Reported Listings
+        </h6>
+        <a href="{% url 'dashboard_moderation' %}" class="btn btn-sm btn-link text-decoration-none">View All &rarr;</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_flagged %}
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th style="width: 60px;">Photo</th>
+                  <th>Listing</th>
+                  <th>Flag Reason</th>
+                  <th class="text-end">1-Click Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in recent_flagged %}
+                  <tr>
+                    <td>
+                      {% if item.images.all.0 %}
+                        <img src="{{ item.images.all.0.image.url }}" alt="{{ item.title }}" class="thumb-preview js-preview-image" style="width: 48px; height: 42px;">
+                      {% else %}
+                        <div class="bg-light border text-center text-muted rounded d-grid align-items-center" style="width: 48px; height: 42px; font-size: 10px;">No Pic</div>
+                      {% endif %}
+                    </td>
+                    <td>
+                      <div class="fw-semibold text-truncate" style="max-width: 220px;" title="{{ item.title }}">{{ item.title }}</div>
+                      <div class="small text-muted">
+                        ₹{{ item.price }} &bull; {{ item.city.name }}{% if item.area %}, {{ item.area }}{% endif %}
+                      </div>
+                    </td>
+                    <td>
+                      {% if item.flagged_for_review %}
+                        <span class="badge bg-warning text-dark" title="{{ item.review_flag_terms }}">
+                          Keyword: {{ item.review_flag_terms|default:"Flagged" }}
+                        </span>
+                      {% endif %}
+                      {% if item.reports.count %}
+                        <span class="badge bg-danger">
+                          {{ item.reports.count }} Report(s)
+                        </span>
+                      {% endif %}
+                    </td>
+                    <td class="text-end">
+                      <div class="btn-group btn-group-sm">
+                        <form method="post" action="{% url 'dashboard_moderation_action' item.pk 'approve' %}" class="d-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                          <button type="submit" class="btn btn-outline-success" title="Approve & Clear Flags">
+                            <i class="bi bi-check-lg"></i>
+                          </button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard_moderation_action' item.pk 'hide' %}" class="d-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                          <button type="submit" class="btn btn-outline-secondary" title="Hide Listing">
+                            <i class="bi bi-eye-slash"></i>
+                          </button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard_moderation_action' item.pk 'delete' %}" class="d-inline">
+                          {% csrf_token %}
+                          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                          <button type="submit" class="btn btn-outline-danger" data-confirm="Delete this listing permanently?" title="Delete">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-check-circle fs-1 text-success d-block mb-2"></i>
+            Moderation queue is clean! No flagged listings waiting.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Open Reports -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-bold">
+          <i class="bi bi-flag-fill text-danger me-2"></i> Pending Reports
+        </h6>
+        <a href="{% url 'dashboard_reports' %}" class="btn btn-sm btn-link text-decoration-none">View All &rarr;</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_reports %}
+          <div class="list-group list-group-flush">
+            {% for report in recent_reports %}
+              <div class="list-group-item p-3">
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                  <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                    {{ report.get_reason_display }}
+                  </span>
+                  <small class="text-muted">{{ report.created_at|timesince }} ago</small>
+                </div>
+                <div class="small fw-semibold text-dark mb-1">
+                  Target: {{ report.target_phone|default:report.target_user.username|default:"Listing" }}
+                </div>
+                <p class="small text-muted text-truncate mb-2" title="{{ report.description }}">
+                  "{{ report.description }}"
+                </p>
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    {% if report.proof %}
+                      <a href="{% url 'report_evidence' report.pk %}?inline=1" target="_blank" class="badge bg-light text-primary border">
+                        <i class="bi bi-image me-1"></i> View Proof
+                      </a>
+                    {% endif %}
+                  </div>
+                  <div class="btn-group btn-group-sm">
+                    <form method="post" action="{% url 'dashboard_report_action' report.pk 'dismiss' %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-sm btn-outline-secondary" title="Dismiss">Dismiss</button>
+                    </form>
+                    <form method="post" action="{% url 'dashboard_report_action' report.pk 'warn' %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-sm btn-outline-warning" title="Warn User">Warn</button>
+                    </form>
+                    <form method="post" action="{% url 'dashboard_report_action' report.pk 'block-user' %}" class="d-inline">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                      <button type="submit" class="btn btn-sm btn-outline-danger" data-confirm="Block target user and ban phone number?" title="Block User">Block</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="text-center py-5 text-muted">
+            <i class="bi bi-shield-check fs-1 text-success d-block mb-2"></i>
+            All reports have been reviewed!
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Recent Admin Action Logs -->
+<div class="card border-0 shadow-sm">
+  <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+    <h6 class="mb-0 fw-bold">
+      <i class="bi bi-clock-history me-2 text-secondary"></i> Recent Audit Log Activity
+    </h6>
+    <a href="{% url 'dashboard_audit_logs' %}" class="btn btn-sm btn-link text-decoration-none">Full Audit Log &rarr;</a>
+  </div>
+  <div class="card-body p-0">
+    {% if recent_logs %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Timestamp</th>
+              <th>Staff User</th>
+              <th>Action</th>
+              <th>Target</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for log in recent_logs %}
+              <tr>
+                <td class="text-nowrap small text-muted">{{ log.created_at|date:"M d, Y H:i" }}</td>
+                <td class="small fw-semibold">{{ log.admin_user.username|default:"System" }}</td>
+                <td>
+                  <span class="badge {% if 'approve' in log.action %}bg-success{% elif 'delete' in log.action or 'block' in log.action %}bg-danger{% elif 'warn' in log.action or 'hide' in log.action %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                    {{ log.get_action_display }}
+                  </span>
+                </td>
+                <td class="small text-truncate" style="max-width: 200px;">
+                  <strong>{{ log.target_model }}:</strong> {{ log.target_repr|default:log.target_id }}
+                </td>
+                <td class="small text-muted text-truncate" style="max-width: 320px;">
+                  {{ log.details }}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-4 text-muted">No admin actions logged yet.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

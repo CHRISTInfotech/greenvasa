@@ -1,0 +1,132 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}Audit Logs{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">Admin Action Audit Logs</h4>
+    <p class="text-muted small mb-0">Immutable record of every moderation decision, enforcement action, and system configuration change.</p>
+  </div>
+  <span class="badge bg-secondary fs-6 px-3 py-2">
+    {{ total_count }} Logged Action{{ total_count|pluralize }}
+  </span>
+</div>
+
+<!-- Filter Bar -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search target, details, IP, staff...">
+        </div>
+      </div>
+
+      <div class="col-md-3">
+        <select name="action" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Action Types</option>
+          {% for code, label in actions %}
+            <option value="{{ code }}" {% if action_filter == code %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-3">
+        <select name="admin_id" class="form-select form-select-sm" onchange="this.form.submit()">
+          <option value="">All Staff Users</option>
+          {% for u in staff_users %}
+            <option value="{{ u.pk }}" {% if selected_admin_id == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-sm btn-dark flex-grow-1">Filter</button>
+        {% if search_query or action_filter or selected_admin_id %}
+          <a href="{% url 'dashboard_audit_logs' %}" class="btn btn-sm btn-outline-secondary" title="Reset Filters">
+            <i class="bi bi-x-circle"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Logs Table -->
+<div class="dashboard-table mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th style="width: 170px;">Timestamp</th>
+          <th>Staff Actor</th>
+          <th>Action</th>
+          <th>Target</th>
+          <th>IP Address</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in page_obj %}
+          <tr>
+            <td class="small text-muted text-nowrap">
+              {{ log.created_at|date:"M d, Y H:i:s" }}
+            </td>
+            <td>
+              <div class="fw-semibold small text-dark">{{ log.admin_user.username|default:"System" }}</div>
+            </td>
+            <td>
+              <span class="badge {% if 'approve' in log.action %}bg-success{% elif 'delete' in log.action or 'block' in log.action %}bg-danger{% elif 'warn' in log.action or 'hide' in log.action %}bg-warning text-dark{% else %}bg-secondary{% endif %}">
+                {{ log.get_action_display }}
+              </span>
+            </td>
+            <td class="small">
+              <span class="badge bg-light text-dark border me-1">{{ log.target_model }}</span>
+              <strong class="text-truncate d-inline-block align-middle" style="max-width: 180px;">{{ log.target_repr|default:log.target_id }}</strong>
+            </td>
+            <td class="small text-muted font-monospace">
+              {{ log.ip_address|default:"-" }}
+            </td>
+            <td class="small text-muted" style="max-width: 380px;">
+              {{ log.details }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="text-center py-5 text-muted">
+              <i class="bi bi-clock-history fs-2 d-block mb-2"></i>
+              No audit log records match the search filter.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+  <nav>
+    <ul class="pagination pagination-sm justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if selected_admin_id %}&admin_id={{ selected_admin_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">&laquo; Prev</a>
+        </li>
+      {% endif %}
+
+      <li class="page-item disabled">
+        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if action_filter %}&action={{ action_filter }}{% endif %}{% if selected_admin_id %}&admin_id={{ selected_admin_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Next &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% endblock %}

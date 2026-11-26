@@ -1,0 +1,203 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ title|default:"Dashboard" }}{% endblock %} | GreenVasa Admin</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <link rel="stylesheet" href="{% static 'css/auth-confirm.css' %}">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  
+  <!-- Custom Dashboard CSS -->
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+  <!-- Sidebar Navigation -->
+  <aside class="dashboard-sidebar">
+    <a href="{% url 'dashboard_index' %}" class="brand-header">
+      <div class="logo-badge">GV</div>
+      <div>
+        <h5>GreenVasa</h5>
+        <small class="text-secondary" style="font-size: 0.75rem;">Admin Back-Office</small>
+      </div>
+    </a>
+
+    <div class="nav-section-title">Operations</div>
+    <ul class="nav flex-column mb-auto">
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'overview' %}active{% endif %}" href="{% url 'dashboard_index' %}">
+          <i class="bi bi-speedometer2"></i> Overview
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'moderation' %}active{% endif %}" href="{% url 'dashboard_moderation' %}">
+          <i class="bi bi-shield-check"></i> Listing Moderation
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'reports' %}active{% endif %}" href="{% url 'dashboard_reports' %}">
+          <i class="bi bi-flag-fill text-danger"></i> Reports Queue
+          {% if pending_reports_count %}
+            <span class="badge bg-danger badge-counter">{{ pending_reports_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'users' %}active{% endif %}" href="{% url 'dashboard_users' %}">
+          <i class="bi bi-people-fill"></i> Users & Sellers
+        </a>
+      </li>
+
+      <div class="nav-section-title">Catalog & Terms</div>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'catalog' %}active{% endif %}" href="{% url 'dashboard_catalog' %}">
+          <i class="bi bi-diagram-3-fill"></i> Categories & Cities
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'banned_words' %}active{% endif %}" href="{% url 'dashboard_banned_words' %}">
+          <i class="bi bi-slash-circle-fill text-warning"></i> Banned Words
+        </a>
+      </li>
+
+      <div class="nav-section-title">Administration</div>
+      {% if request.user.is_superuser %}
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'settings' %}active{% endif %}" href="{% url 'dashboard_settings' %}">
+          <i class="bi bi-sliders"></i> Platform Settings
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'moderators' %}active{% endif %}" href="{% url 'dashboard_moderators' %}">
+          <i class="bi bi-person-badge-fill"></i> Moderators
+        </a>
+      </li>
+      {% endif %}
+      <li class="nav-item">
+        <a class="nav-link {% if active_tab == 'audit_logs' %}active{% endif %}" href="{% url 'dashboard_audit_logs' %}">
+          <i class="bi bi-clock-history"></i> Audit Logs
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" href="{% url 'admin:index' %}" target="_blank">
+          <i class="bi bi-box-arrow-up-right"></i> Default Django Admin
+        </a>
+      </li>
+    </ul>
+
+    <!-- Staff info footer -->
+    <div class="p-3 border-top border-secondary border-opacity-25" style="background: rgba(0,0,0,0.2);">
+      <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-person-circle fs-4 text-emerald"></i>
+        <div class="text-truncate">
+          <div class="fw-semibold text-white small text-truncate">{{ request.user.username }}</div>
+          <div class="text-secondary" style="font-size: 0.72rem;">
+            {% if request.user.is_superuser %}
+              Superadmin
+            {% elif assigned_city %}
+              Moderator ({{ assigned_city.name }})
+            {% else %}
+              Staff Moderator
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="dashboard-main">
+    <!-- Topbar -->
+    <header class="dashboard-topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm btn-outline-secondary d-lg-none js-sidebar-toggle" type="button" aria-label="Toggle Sidebar">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+        <div>
+          <h5 class="mb-0 fw-bold text-dark">{{ title|default:"Admin Dashboard" }}</h5>
+          {% if assigned_city %}
+            <span class="badge bg-primary text-white" style="font-size: 0.75rem;">
+              <i class="bi bi-geo-alt-fill me-1"></i> City Scope: {{ assigned_city.name }}
+            </span>
+          {% else %}
+            <span class="badge bg-secondary text-white" style="font-size: 0.75rem;">
+              <i class="bi bi-globe me-1"></i> All Cities Scope
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <a href="/" class="btn btn-sm btn-outline-success" target="_blank">
+          <i class="bi bi-box-arrow-up-right me-1"></i> View Live Site
+        </a>
+        <div class="dropdown">
+          <button class="btn btn-sm btn-light border dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="bi bi-person-fill me-1"></i> {{ request.user.username }}
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+            <li><span class="dropdown-item-text small text-muted">Signed in as <strong>{{ request.user.username }}</strong></span></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}"><i class="bi bi-gear me-2"></i> Django Admin</a></li>
+            <li><form method="post" action="{% url 'logout' %}" data-auth-confirm="Are you sure you want to log out?">{% csrf_token %}<button class="dropdown-item text-danger" type="submit"><i class="bi bi-box-arrow-right me-2"></i> Log out</button></form></li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content -->
+    <main class="dashboard-content">
+      <!-- Alerts -->
+      {% if messages %}
+        <div class="mb-3">
+          {% for message in messages %}
+            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags %}{{ message.tags }}{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+
+<!-- Reusable Image Preview Modal -->
+<div class="modal fade" id="imagePreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <div class="modal-header py-2">
+        <h6 class="modal-title fw-bold" id="imagePreviewTitle">Image Preview</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-center p-0 bg-dark">
+        <img id="imagePreviewImg" src="" alt="Proof Preview" class="img-fluid" style="max-height: 80vh; object-fit: contain;">
+      </div>
+      <div class="modal-footer py-2 justify-content-between">
+        <a id="imagePreviewDownload" href="#" class="btn btn-sm btn-primary" download target="_blank">
+          <i class="bi bi-download me-1"></i> Open / Download Full Resolution
+        </a>
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bootstrap 5 Bundle JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+<!-- Dashboard Custom JS -->
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/auth-confirm.js' %}?v=1"></script>
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

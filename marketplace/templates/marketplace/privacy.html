@@ -1,0 +1,66 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Privacy Policy | GreenVasa{% endblock %}
+
+{% block content %}
+<style>
+  .privacy-page { max-width: 76rem; margin: 0 auto; padding: 1rem; border: 1px solid #e4e8ef; border-radius: 1rem; background: #fff; color: #182235; }
+  .privacy-hero { position: relative; display: flex; align-items: center; min-height: 10rem; padding: 1.6rem 2rem; overflow: hidden; border-radius: .9rem; background: linear-gradient(110deg,#101d36,#1b3153 65%,#274a69); color: #fff; }
+  .privacy-hero-copy { position: relative; z-index: 1; max-width: 48rem; }
+  .privacy-kicker { display: inline-block; padding: .25rem .7rem; border: 1px solid #87b7d9; border-radius: 999px; color: #c6e7fa; font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+  .privacy-hero h1 { margin: .4rem 0 0; color: #fff; font-size: clamp(2.25rem,5vw,3.1rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+  .privacy-effective { margin-top: .4rem; color: #c6d6e8; font-size: .82rem; font-weight: 600; }
+  .privacy-hero p { max-width: 42rem; margin: .45rem 0 0; color: #e6edf6; font-size: .96rem; line-height: 1.5; }
+  .privacy-hero-mark { position: absolute; right: 7%; color: #8bd1e9; font-size: 6.5rem; opacity: .78; }
+  .privacy-status { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .8rem; padding: 1rem 1.2rem; border: 1px solid #cbdcf0; border-left: 4px solid #3982b9; border-radius: .8rem; background: #f3f7fc; }
+  .privacy-status-copy { display: flex; align-items: center; gap: .85rem; }
+  .privacy-status-icon { display: grid; flex: 0 0 2.8rem; height: 2.8rem; place-items: center; border-radius: 50%; background: #dceaf7; color: #245d8a; font-size: 1.4rem; font-weight: 800; }
+  .privacy-status h2 { margin: 0; color: #193653; font-size: 1rem; font-weight: 800; }
+  .privacy-status p { margin: .2rem 0 0; color: #4e6177; font-size: .82rem; line-height: 1.4; }
+  .privacy-action { flex: none; display: inline-flex; align-items: center; justify-content: center; padding: .65rem 1rem; border: 0; border-radius: .55rem; background: #245f8e; color: #fff; font-size: .82rem; font-weight: 800; text-decoration: none; cursor: pointer; }
+  .privacy-action:hover { background: #19486f; }
+  .privacy-action-secondary { border: 1px solid #c5d2e1; background: #fff; color: #245f8e; }
+  .privacy-toc { display: flex; align-items: center; gap: .4rem; margin: .9rem 0; padding: .65rem; overflow-x: auto; border: 1px solid #e0e5ec; border-radius: .7rem; background: #f8f9fb; }
+  .privacy-toc-label { flex: none; margin: 0 .35rem; color: #526175; font-size: .75rem; font-weight: 800; text-transform: uppercase; }
+  .privacy-toc a { flex: none; padding: .4rem .65rem; border-radius: .45rem; color: #33455c; font-size: .78rem; font-weight: 650; text-decoration: none; }
+  .privacy-toc a:hover { background: #e8eff6; color: #1d527e; }
+  .privacy-sections { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+  .privacy-section { padding: 1rem 1.1rem; border: 1px solid #e2e6ec; border-radius: .8rem; background: #fff; scroll-margin-top: 1rem; }
+  .privacy-section:nth-child(1),.privacy-section:nth-child(2) { background: #fafbfd; }
+  .privacy-section-head { display: flex; align-items: center; gap: .65rem; margin-bottom: .6rem; }
+  .privacy-section-icon { display: grid; flex: 0 0 2.3rem; width: 2.3rem; height: 2.3rem; place-items: center; border-radius: .65rem; background: #eaf1f8; color: #285d87; font-size: 1.15rem; }
+  .privacy-section h2 { margin: 0; color: #1c314b; font-size: .98rem; font-weight: 800; line-height: 1.3; }
+  .privacy-section p,.privacy-section li { color: #4a5668; font-size: .86rem; line-height: 1.5; }
+  .privacy-section p { margin: .35rem 0 0; }
+  .privacy-section ul { display: grid; gap: .35rem; margin: .35rem 0 0; padding-left: 1.2rem; }
+  .privacy-section li::marker { color: #397da9; }
+  .privacy-section a { color: #245f8e; font-weight: 700; text-decoration: underline; }
+  .privacy-related { margin-top: .8rem; padding: .8rem 1rem; border: 1px solid #e0e5ec; border-radius: .7rem; background: #f8f9fb; color: #4a5668; font-size: .84rem; }
+  .privacy-related a { color: #245f8e; font-weight: 700; }
+  @media(max-width:700px) { .privacy-sections { grid-template-columns: 1fr; } .privacy-hero-mark { right: 2%; opacity: .22; } .privacy-status { align-items: flex-start; flex-direction: column; } .privacy-action { width: 100%; } }
+  @media(max-width:520px) { .privacy-page { padding: .65rem; } .privacy-hero { min-height: 9rem; padding: 1rem; } .privacy-hero-mark { font-size: 4.2rem; } .privacy-toc { align-items: flex-start; flex-direction: column; } .privacy-toc a { width: 100%; } }
+</style>
+<article class="privacy-page">
+  <header class="privacy-hero"><div class="privacy-hero-copy"><span class="privacy-kicker">Data &amp; Privacy</span><h1>Privacy Policy</h1><div class="privacy-effective">Effective date: November 2026</div><p>GreenVasa values the privacy of our community members. This Privacy Policy explains what information we collect, why we collect it, and how your data is handled when you use the GreenVasa platform.</p></div><div class="privacy-hero-mark" aria-hidden="true">&#128274;</div></header>
+
+  {% if user.is_authenticated %}
+    {% if is_accepted %}
+      <section class="privacy-status" aria-label="Privacy policy acceptance status"><div class="privacy-status-copy"><span class="privacy-status-icon" aria-hidden="true">&#10003;</span><div><h2>You have accepted this Privacy Policy</h2><p>Agreed on {{ accepted_at|date:"j M Y, g:i A" }} (policy version {{ policy_version }}). Your name, mobile number and email address are visible to other logged-in users.</p></div></div><a class="privacy-action" href="{% url 'profile_setup' %}">View in Profile &rarr;</a></section>
+    {% else %}
+      <section class="privacy-status" aria-label="Privacy policy acceptance status"><div class="privacy-status-copy"><span class="privacy-status-icon" aria-hidden="true">&#33;</span><div><h2>Privacy Policy Not Accepted Yet</h2><p>Please accept our Privacy Policy to allow other logged-in neighbours to view your contact information for listings.</p></div></div><form method="post">{% csrf_token %}<input type="hidden" name="action" value="accept_privacy"><input type="hidden" name="next" value="{{ request.GET.next|default:'' }}"><button class="privacy-action" type="submit">I Accept the Privacy Policy</button></form></section>
+    {% endif %}
+  {% else %}
+    <section class="privacy-status" aria-label="Privacy policy status"><div class="privacy-status-copy"><span class="privacy-status-icon" aria-hidden="true">&#9432;</span><div><h2>Your privacy choices</h2><p>Sign in to view your acceptance status and manage your profile information.</p></div></div><a class="privacy-action privacy-action-secondary" href="{% url 'login' %}">Sign in</a></section>
+  {% endif %}
+
+  <nav class="privacy-toc" aria-label="Privacy policy contents"><span class="privacy-toc-label">Policy sections</span><a href="#collect">01 &middot; Information collected</a><a href="#not-collect">02 &middot; Not collected</a><a href="#sharing">03 &middot; Contact sharing</a><a href="#deletion">04 &middot; Storage &amp; deletion</a><a href="#grievance">05 &middot; Grievance</a></nav>
+
+  <div class="privacy-sections">
+    <section class="privacy-section" id="collect"><div class="privacy-section-head"><span class="privacy-section-icon" aria-hidden="true">&#128100;</span><h2>1. Information We Collect</h2></div><ul><li><strong>Email Address:</strong> Collected during sign-in to send one-time passwords (OTP) and verify real accounts.</li><li><strong>Mobile Phone Number:</strong> Added to your profile so buyers can call or WhatsApp you about your listings.</li><li><strong>Profile Information:</strong> Display name and chosen city/locality to showcase your listings to nearby neighbours.</li><li><strong>Listing Content:</strong> Titles, descriptions, pricing, condition details, and uploaded item photographs.</li><li><strong>Reports &amp; Moderation Evidence:</strong> Information and screenshots submitted when reporting suspicious items or users.</li></ul></section>
+    <section class="privacy-section" id="not-collect"><div class="privacy-section-head"><span class="privacy-section-icon" aria-hidden="true">&#128683;</span><h2>2. Information We DO NOT Collect</h2></div><ul><li><strong>No Financial or Payment Data:</strong> GreenVasa does not process payments or collect bank accounts, credit card numbers, or UPI PINs.</li><li><strong>No Continuous Geolocation:</strong> We do not track your real-time GPS coordinates. You select your city and general neighbourhood manually.</li></ul></section>
+    <section class="privacy-section" id="sharing"><div class="privacy-section-head"><span class="privacy-section-icon" aria-hidden="true">&#128222;</span><h2>3. How Shared Contact Details Are Handled</h2></div><p>To protect sellers from automated web scraping and telemarketers, seller telephone numbers are hidden behind authenticated access. A visitor must be signed in with a verified account before they can view your phone number to coordinate an inspection.</p><p>As specified in our <a href="{% url 'terms' %}">Terms of Use</a>, GreenVasa is not responsible for how individual users handle or use contact numbers once shared. Users agree to use shared details strictly for the listed item transaction.</p></section>
+    <section class="privacy-section" id="deletion"><div class="privacy-section-head"><span class="privacy-section-icon" aria-hidden="true">&#128465;</span><h2>4. Data Storage &amp; Account Deletion</h2></div><p>We retain user data as long as your account remains active. Sellers can edit or delete their listings at any time through the "My Listings" section. To request complete deletion of your account and phone number history, please contact <a href="mailto:privacy@greenvasa.org">privacy@greenvasa.org</a>.</p></section>
+    <section class="privacy-section" id="grievance"><div class="privacy-section-head"><span class="privacy-section-icon" aria-hidden="true">&#9878;</span><h2>5. Grievance Redressal</h2></div><p>In accordance with the Information Technology Act, 2000, and Rules made thereunder, grievances regarding content moderation or privacy concerns may be addressed to our designated Grievance Officer at <a href="mailto:grievance@greenvasa.org">grievance@greenvasa.org</a>.</p></section>
+  </div>
+  <div class="privacy-related">Need help with privacy? Contact <a href="mailto:privacy@greenvasa.org">privacy@greenvasa.org</a> or reach our Grievance Officer at <a href="mailto:grievance@greenvasa.org">grievance@greenvasa.org</a>.</div>
+</article>
+{% endblock %}

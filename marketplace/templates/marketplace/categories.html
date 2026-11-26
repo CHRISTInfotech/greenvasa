@@ -1,0 +1,135 @@
+{% extends "marketplace/base.html" %}
+{% block title %}Browse | GreenVasa{% endblock %}
+{% block content %}
+<section class="categories-page">
+  <header class="pt-2 sm:pt-4">
+    <form method="get" action="{% url 'categories' %}#listing-results" autocomplete="off" class="grid gap-3 rounded-2xl border border-stone-200 p-4 shadow-sm sm:grid-cols-2 lg:grid-cols-4 lg:items-end" style="background-color:#E8F5EC">
+      <label class="text-xs font-semibold text-slate-600">Search items<input type="search" name="q" value="{{ search_query }}" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="What are you looking for?" class="field-control mt-1"></label>
+      <div class="category-search-field">
+        <label for="browse-category-search" class="text-xs font-semibold text-slate-600">Category</label>
+        <div class="category-search-wrap mt-1">
+          <input id="browse-category-search" type="search" class="field-control" placeholder="Type to find a category" autocomplete="off" role="combobox" aria-label="Category" aria-autocomplete="list" aria-expanded="false" aria-haspopup="listbox" aria-controls="browse-category-search-results" value="{% if active_category %}{{ active_category.name }}{% endif %}">
+          <div id="browse-category-search-results" class="category-search-results" role="listbox" hidden></div>
+          <select name="category" id="browse-category-select" class="sr-only" tabindex="-1" aria-hidden="true">
+            <option value="">All categories</option>
+            {% for category in categories %}
+              <option value="{{ category.slug }}" {% if active_category.slug == category.slug %}selected{% endif %}>{{ category.name }}</option>
+              {% if category.subcategories.all %}
+                <optgroup label="{{ category.name }} subcategories">
+                  {% for subcategory in category.subcategories.all %}
+                    <option value="{{ subcategory.slug }}" {% if active_category.slug == subcategory.slug %}selected{% endif %}>{{ subcategory.name }}</option>
+                  {% endfor %}
+                </optgroup>
+              {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-xs font-semibold text-slate-600">Min price<input type="number" min="0" name="min_price" value="{{ filters.min_price }}" placeholder="Any" class="field-control mt-1"></label>
+        <label class="text-xs font-semibold text-slate-600">Max price<input type="number" min="0" name="max_price" value="{{ filters.max_price }}" placeholder="Any" class="field-control mt-1"></label>
+      </div>
+      <div class="flex items-end gap-2"><button class="flex-1 rounded-xl bg-emerald-700 px-4 py-3 font-bold text-white transition hover:bg-emerald-800">Search listings</button><a href="{% url 'categories' %}#listing-results" class="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-stone-300 bg-white px-4 py-3 font-bold text-slate-700 hover:bg-emerald-50">Reset</a></div>
+    </form>
+  </header>
+  {% if show_listing_results %}
+    {% include "marketplace/listing_grid.html" %}
+  {% endif %}
+  <div id="all-categories-grid" class="categories-grid mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    {% for category in categories %}
+      <section class="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm" aria-labelledby="category-{{ category.pk }}">
+        <a href="{% url 'categories' %}?category={{ category.slug|urlencode }}#listing-results" class="flex items-center gap-3 rounded-xl p-2 hover:bg-emerald-50">
+          <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-emerald-50 text-2xl" aria-hidden="true">{{ category.icon }}</span>
+          <h2 id="category-{{ category.pk }}" class="font-heading text-lg font-bold text-slate-900">{{ category.name }}</h2>
+        </a>
+        {% if category.subcategories.all %}
+          <ul class="mt-3 grid grid-cols-2 gap-2 border-t border-stone-100 pt-3">
+            {% for subcategory in category.subcategories.all %}
+              <li><a href="{% url 'categories' %}?category={{ subcategory.slug|urlencode }}#listing-results" class="flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-emerald-50 hover:text-emerald-800"><span aria-hidden="true">{{ subcategory.icon }}</span>{{ subcategory.name }}</a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+</section>
+<script>
+  (function initBrowseCategorySearch() {
+    var input = document.getElementById("browse-category-search");
+    var results = document.getElementById("browse-category-search-results");
+    var select = document.getElementById("browse-category-select");
+    if (!input || !results || !select) return;
+
+    var options = Array.from(select.querySelectorAll("option"));
+
+    function hideResults() {
+      results.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+    }
+
+    function showMatches() {
+      var query = input.value.trim().toLocaleLowerCase();
+      results.replaceChildren();
+
+      var matches = query
+        ? options.filter(function (opt) {
+            return opt.value && opt.textContent.trim().toLocaleLowerCase().includes(query);
+          })
+        : options;
+
+      if (!matches.length) {
+        var empty = document.createElement("div");
+        empty.className = "category-search-empty";
+        empty.textContent = "No matching categories";
+        results.appendChild(empty);
+      } else {
+        matches.slice(0, 16).forEach(function (option) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "category-search-option";
+          btn.setAttribute("role", "option");
+          btn.textContent = option.textContent.trim();
+          if (select.value === option.value) {
+            btn.style.fontWeight = "600";
+            btn.style.backgroundColor = "#E8F5EC";
+            btn.style.color = "#14532D";
+          }
+          btn.addEventListener("click", function () {
+            select.value = option.value;
+            input.value = option.value ? option.textContent.trim() : "";
+            hideResults();
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+          });
+          results.appendChild(btn);
+        });
+      }
+
+      results.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+    }
+
+    input.addEventListener("input", function () {
+      if (!input.value.trim()) {
+        select.value = "";
+      }
+      showMatches();
+    });
+
+    input.addEventListener("focus", function () {
+      showMatches();
+    });
+
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") hideResults();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (!results.contains(e.target) && e.target !== input) {
+        hideResults();
+      }
+    });
+  })();
+</script>
+{% endblock %}
+
+

@@ -1,0 +1,214 @@
+{% extends "dashboard/base.html" %}
+
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div>
+    <h4 class="mb-1 fw-bold">User Management</h4>
+    <p class="text-muted small mb-0">Search registered users, track warnings, handle safety holds, and enforce phone bans.</p>
+  </div>
+  <span class="badge bg-primary fs-6 px-3 py-2">
+    {{ total_count }} User{{ total_count|pluralize }}
+  </span>
+</div>
+
+<!-- Filters Bar -->
+<div class="card border-0 shadow-sm mb-4">
+  <div class="card-body p-3">
+    <form method="get" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ search_query }}" class="form-control" placeholder="Search phone, name, email, area...">
+        </div>
+      </div>
+
+      <div class="col-md-4">
+        <div class="btn-group btn-group-sm w-100" role="group">
+          <a href="?status=all{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn {% if status_filter == 'all' %}btn-primary{% else %}btn-outline-secondary{% endif %}">All</a>
+          <a href="?status=active{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn {% if status_filter == 'active' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Active</a>
+          <a href="?status=hold{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn {% if status_filter == 'hold' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Safety Hold</a>
+          <a href="?status=blocked{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn {% if status_filter == 'blocked' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Blocked</a>
+          <a href="?status=warned{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="btn {% if status_filter == 'warned' %}btn-primary{% else %}btn-outline-secondary{% endif %}">Warned</a>
+        </div>
+      </div>
+
+      {% if not assigned_city %}
+        <div class="col-md-2">
+          <select name="city" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">All Cities</option>
+            {% for c in cities %}
+              <option value="{{ c.pk }}" {% if selected_city_id == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      {% endif %}
+
+      <div class="col-md-2 d-flex gap-2">
+        <input type="hidden" name="status" value="{{ status_filter }}">
+        <button type="submit" class="btn btn-sm btn-dark flex-grow-1">Filter</button>
+        {% if search_query or selected_city_id or status_filter != 'all' %}
+          <a href="{% url 'dashboard_users' %}" class="btn btn-sm btn-outline-secondary" title="Reset Filters">
+            <i class="bi bi-x-circle"></i>
+          </a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Users Table -->
+<div class="dashboard-table mb-4">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>User Contact</th>
+          <th>Location</th>
+          <th>Resident</th>
+          <th>Warnings</th>
+          <th>Status</th>
+          <th>Listings</th>
+          <th>Registered</th>
+          <th class="text-end">1-Click Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for profile in page_obj %}
+          <tr>
+            <td>
+              <div class="fw-bold text-dark">{{ profile.name|default:profile.user.username }}</div>
+              <div class="small">
+                {% if profile.phone %}
+                  <i class="bi bi-telephone me-1 text-muted"></i><code>{{ profile.phone }}</code>
+                {% else %}
+                  <span class="text-muted">No phone</span>
+                {% endif %}
+              </div>
+              <div class="small text-muted text-truncate" style="max-width: 180px;">{{ profile.user.email }}</div>
+            </td>
+            <td>
+              <div class="small fw-semibold">{{ profile.city.name|default:"Unset" }}</div>
+              <div class="small text-muted">{{ profile.area|default:"-" }}</div>
+            </td>
+            <td>
+              {% if profile.verified_resident %}
+                <span class="badge bg-success-subtle text-success border border-success-subtle" title="Verified Resident">
+                  <i class="bi bi-patch-check-fill me-1"></i> Verified
+                </span>
+                <form method="post" action="{% url 'dashboard_user_action' profile.pk 'unverify-resident' %}" class="d-inline ms-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-xs btn-outline-secondary py-0 px-1" title="Revoke verified badge">&times;</button>
+                </form>
+              {% else %}
+                <form method="post" action="{% url 'dashboard_user_action' profile.pk 'verify-resident' %}" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-xs btn-outline-success py-0 px-1" title="Mark as verified resident">
+                    <i class="bi bi-check me-1"></i> Verify
+                  </button>
+                </form>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {% if profile.warning_count >= 3 %}bg-danger{% elif profile.warning_count > 0 %}bg-warning text-dark{% else %}bg-light text-secondary border{% endif %}">
+                {{ profile.warning_count }}
+              </span>
+            </td>
+            <td>
+              {% if profile.blocked %}
+                <span class="badge bg-danger">BLOCKED</span>
+              {% elif profile.safety_hold %}
+                <span class="badge bg-warning text-dark">SAFETY HOLD</span>
+              {% else %}
+                <span class="badge bg-success">ACTIVE</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge bg-secondary">{{ profile.listings.count }}</span>
+            </td>
+            <td class="small text-nowrap text-muted">
+              {{ profile.created_at|date:"M d, Y" }}
+            </td>
+            <td class="text-end text-nowrap">
+              <div class="btn-group btn-group-sm">
+                <!-- Warn Button -->
+                <form method="post" action="{% url 'dashboard_user_action' profile.pk 'warn' %}" class="d-inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                  <button type="submit" class="btn btn-outline-warning" data-confirm="Issue warning strike (+1) to {{ profile.contact_label }}?" title="Warn User">
+                    <i class="bi bi-exclamation-triangle"></i>
+                  </button>
+                </form>
+
+                <!-- Clear safety hold if active -->
+                {% if profile.safety_hold %}
+                  <form method="post" action="{% url 'dashboard_user_action' profile.pk 'clear-hold' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-outline-info" title="Clear Safety Hold">
+                      <i class="bi bi-shield-x"></i> Clear Hold
+                    </button>
+                  </form>
+                {% endif %}
+
+                <!-- Block / Unblock -->
+                {% if profile.blocked %}
+                  <form method="post" action="{% url 'dashboard_user_action' profile.pk 'unblock' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-outline-success" data-confirm="Unblock {{ profile.contact_label }} and lift phone ban?" title="Unblock User">
+                      <i class="bi bi-unlock"></i> Unblock
+                    </button>
+                  </form>
+                {% else %}
+                  <form method="post" action="{% url 'dashboard_user_action' profile.pk 'block' %}" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="btn btn-outline-danger" data-confirm="BLOCK USER: Ban phone number '{{ profile.phone }}', hide all active listings, and deactivate user account?" title="Block User">
+                      <i class="bi bi-slash-circle"></i>
+                    </button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="bi bi-people fs-2 d-block mb-2"></i>
+              No users found matching your filter criteria.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Pagination -->
+{% if page_obj.has_other_pages %}
+  <nav>
+    <ul class="pagination pagination-sm justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}&status={{ status_filter }}{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">&laquo; Prev</a>
+        </li>
+      {% endif %}
+
+      <li class="page-item disabled">
+        <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </li>
+
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}&status={{ status_filter }}{% if selected_city_id %}&city={{ selected_city_id }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Next &raquo;</a>
+        </li>
+      {% endif %}
+    </ul>
+  </nav>
+{% endif %}
+
+{% endblock %}

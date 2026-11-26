@@ -1,0 +1,624 @@
+{% load static icons %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14532D">
+  <meta name="description" content="Buy and sell pre-loved items with your neighbours{% if current_city %} in {{ current_city.name }}{% endif %}.">
+  {% block extra_head %}{% endblock %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="{% static 'manifest.webmanifest' %}">
+  <link rel="icon" href="{% static 'images/icon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'images/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'css/tailwind.css' %}?v=115">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}?v=217">
+  <link rel="stylesheet" href="{% static 'css/auth-confirm.css' %}?v=2">
+  <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  <title>{% block title %}GreenVasa | {% if current_city %}{{ current_city.name }}'s{% else %}Local{% endif %} neighbourhood marketplace{% endblock %}</title>
+</head>
+<body id="page-top" tabindex="-1" class="min-h-screen flex flex-col bg-stone-50 font-sans text-slate-800 {% block body_class %}{% if request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %}listing-form-page{% endif %}{% endblock %}">
+  <header class="gv-navbar{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' %} gv-navbar--hero{% endif %}" id="gv-navbar">
+    <div class="gv-navbar__inner">
+
+      {# ── Left: logo ── #}
+      <a href="{% url 'home' %}" class="gv-navbar__brand" aria-label="GreenVasa home">
+        <img src="{% static 'images/logo-mark.svg' %}" alt="" width="36" height="36">
+        <span class="gv-navbar__wordmark"><strong>Green</strong>Vasa</span>
+      </a>
+
+      {# ── Centre: nav links (desktop only) ── #}
+      <nav class="gv-navbar__links" aria-label="Main navigation">
+        <span class="gv-nav-pill" aria-hidden="true"></span>
+        <a class="gv-nav-link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' %}gv-nav-link--active{% endif %}"
+           href="{% if current_city %}{% url 'city_home' city_slug=current_city.slug %}{% else %}{% url 'home' %}{% endif %}">Home</a>
+        <a class="gv-nav-link {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category_listings' %}gv-nav-link--active{% endif %}"
+           href="{% url 'categories' %}">Browse</a>
+        <a class="gv-nav-link {% if request.resolver_match.url_name == 'how_it_works' %}gv-nav-link--active{% endif %}"
+           href="{% url 'how_it_works' %}">How it works</a>
+      </nav>
+
+      {# ── Right: actions ── #}
+      <div class="gv-navbar__actions">
+
+        {# City switcher #}
+        {% if active_cities and active_cities|length > 1 %}
+          <select onchange="if(this.value) window.location.href=this.value;"
+                  class="gv-navbar__city-select"
+                  title="Switch city" aria-label="Switch city">
+            {% for c in active_cities %}
+              <option value="{% url 'city_home' city_slug=c.slug %}"
+                      {% if current_city and current_city.slug == c.slug %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        {% endif %}
+
+        {% if user.is_authenticated %}
+          <a href="{% url 'my_alerts' %}" class="gv-icon-btn gv-pill-action gv-alert-bell{% if request.resolver_match.url_name == 'my_alerts' or request.resolver_match.url_name == 'alert_unsubscribe' %} gv-pill-action--active{% endif %}" aria-label="Alerts" title="Alerts">
+            {% icon "bell" "1.25rem" %}
+          </a>
+
+          <div class="relative" data-account-menu>
+            <button type="button" class="inline-flex h-[44px] items-center gap-2 rounded-xl px-2 py-1.5 text-sm font-semibold text-slate-800 transition hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+                    id="account-menu-trigger" aria-label="Account menu for {{ user.first_name|default:user.seller_profile.name|default:user.username }}" aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu">
+              {% with account_avatar=user.socialaccount_set.first.get_avatar_url %}
+                <span class="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full gv-account-avatar" aria-hidden="true">
+                  {% if account_avatar and 'googleusercontent.com' not in account_avatar %}
+                    <img src="{{ account_avatar }}" alt="" class="h-full w-full object-cover">
+                  {% elif user.first_name or user.last_name %}
+                    {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+                  {% else %}
+                    {{ user.seller_profile.name|default:user.username|slice:":1"|upper }}
+                  {% endif %}
+                </span>
+              {% endwith %}
+              <svg class="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m5 7.5 5 5 5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <div id="account-menu" role="menu" aria-labelledby="account-menu-trigger" hidden
+                 class="absolute right-0 z-50 mt-2 w-[220px] overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+              {% if user.is_staff %}
+                <a href="{% url 'dashboard_index' %}" role="menuitem" tabindex="-1" class="flex h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none">
+                  {% icon "check-circle" "1.1rem" %}<span>Admin Dashboard</span>
+                </a>
+              {% endif %}
+              <a href="{% url 'profile_setup' %}" role="menuitem" tabindex="-1" class="flex h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none">
+                {% icon "user" "1.1rem" %}<span>Profile</span>
+              </a>
+              <a href="{% url 'my_listings' %}" role="menuitem" tabindex="-1" class="flex h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none">
+                {% icon "menu" "1.1rem" %}<span>My listings</span>
+              </a>
+              <a href="{% url 'favorites' %}" role="menuitem" tabindex="-1" class="flex h-[44px] items-center gap-3 rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none">
+                {% icon "heart" "1.1rem" %}<span>Favourites</span>
+              </a>
+              <div class="my-1 border-t border-slate-200"></div>
+              <form method="post" action="{% url 'logout' %}" data-auth-confirm="Are you sure you want to log out?">
+                {% csrf_token %}
+                <button type="submit" role="menuitem" tabindex="-1" class="flex h-[44px] w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-slate-700 hover:bg-emerald-50 focus:bg-emerald-50 focus:outline-none">
+                  {% icon "logout" "1.1rem" %}<span>Logout</span>
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {# Post an item CTA #}
+          {% if user.seller_profile.city %}
+            <a href="{% url 'create_listing' city_slug=user.seller_profile.city.slug %}" aria-label="Post an item" class="post-item-cta gv-btn gv-btn--primary gv-pill-action{% if request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %} gv-pill-action--active{% endif %}">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% elif current_city %}
+            <a href="{% url 'create_listing' city_slug=current_city.slug %}" aria-label="Post an item" class="post-item-cta gv-btn gv-btn--primary gv-pill-action{% if request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %} gv-pill-action--active{% endif %}">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% endif %}
+
+        {% else %}
+          <a href="{% url 'login' %}" class="gv-btn gv-btn--ghost">Log in</a>
+
+          {% if current_city %}
+            <a href="{% url 'create_listing' city_slug=current_city.slug %}" aria-label="Post an item" class="post-item-cta gv-btn gv-btn--primary gv-pill-action{% if request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %} gv-pill-action--active{% endif %}">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% elif active_cities.first %}
+            <a href="{% url 'create_listing' city_slug=active_cities.first.slug %}" aria-label="Post an item" class="post-item-cta gv-btn gv-btn--primary gv-pill-action{% if request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %} gv-pill-action--active{% endif %}">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% endif %}
+
+        {% endif %}
+
+        {# Hamburger button (mobile & tablet) #}
+        <button type="button" class="gv-hamburger" id="gv-hamburger-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="gv-mobile-drawer">
+          <span class="gv-hamburger__bar" aria-hidden="true"></span>
+          <span class="gv-hamburger__bar" aria-hidden="true"></span>
+          <span class="gv-hamburger__bar" aria-hidden="true"></span>
+        </button>
+      </div>{# /gv-navbar__actions #}
+    </div>{# /gv-navbar__inner #}
+    <script>
+      (function () {
+        var root = document.querySelector("[data-account-menu]");
+        if (!root) return;
+        var trigger = root.querySelector("#account-menu-trigger");
+        var menu = root.querySelector("#account-menu");
+        if (!trigger || !menu) return;
+        var items = Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"]'));
+        if (!items.length) return;
+
+        function setOpen(open, focusTarget) {
+          menu.hidden = !open;
+          trigger.setAttribute("aria-expanded", open ? "true" : "false");
+          if (open && focusTarget) focusTarget.focus();
+        }
+
+        trigger.addEventListener("click", function () {
+          setOpen(menu.hidden);
+        });
+        trigger.addEventListener("keydown", function (event) {
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true, event.key === "ArrowUp" ? items[items.length - 1] : items[0]);
+          }
+        });
+        menu.addEventListener("keydown", function (event) {
+          var index = items.indexOf(document.activeElement);
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            var direction = event.key === "ArrowDown" ? 1 : -1;
+            items[(index + direction + items.length) % items.length].focus();
+          } else if (event.key === "Home") {
+            event.preventDefault();
+            items[0].focus();
+          } else if (event.key === "End") {
+            event.preventDefault();
+            items[items.length - 1].focus();
+          }
+        });
+        menu.addEventListener("click", function (event) {
+          if (event.target.closest('[role="menuitem"]')) setOpen(false);
+        });
+        document.addEventListener("click", function (event) {
+          if (!root.contains(event.target)) setOpen(false);
+        });
+        document.addEventListener("keydown", function (event) {
+          if (event.key === "Escape" && !menu.hidden) {
+            setOpen(false, trigger);
+          }
+        });
+        root.addEventListener("focusout", function (event) {
+          if (!root.contains(event.relatedTarget)) setOpen(false);
+        });
+      })();
+    </script>
+  </header>
+
+  {# ── Mobile Navigation Drawer ── #}
+  <div id="gv-mobile-backdrop" class="gv-mobile-backdrop" hidden></div>
+  <aside id="gv-mobile-drawer" class="gv-mobile-drawer" aria-label="Mobile Navigation" hidden>
+    <div class="gv-mobile-drawer__header">
+      <a href="{% if current_city %}{% url 'city_home' city_slug=current_city.slug %}{% else %}{% url 'home' %}{% endif %}" class="gv-mobile-drawer__brand">
+        <img src="{% static 'images/logo-mark.svg' %}" alt="" width="32" height="32">
+        <span><strong>Green</strong>Vasa</span>
+      </a>
+      <button type="button" class="gv-mobile-drawer__close" id="gv-mobile-drawer-close" aria-label="Close navigation menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="gv-mobile-drawer__body">
+      {% if user.is_authenticated %}
+        <div class="gv-mobile-drawer__user">
+          <span class="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full gv-account-avatar text-sm font-bold" aria-hidden="true">
+            {% with account_avatar=user.socialaccount_set.first.get_avatar_url %}
+              {% if account_avatar and 'googleusercontent.com' not in account_avatar %}
+                <img src="{{ account_avatar }}" alt="" class="h-full w-full object-cover">
+              {% elif user.first_name or user.last_name %}
+                {{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}
+              {% else %}
+                {{ user.seller_profile.name|default:user.username|slice:":1"|upper }}
+              {% endif %}
+            {% endwith %}
+          </span>
+          <div class="gv-mobile-drawer__user-info min-w-0 flex-1">
+            <p class="gv-mobile-drawer__user-name truncate">{{ user.first_name|default:user.seller_profile.name|default:user.username }}</p>
+            <p class="gv-mobile-drawer__user-email truncate">{{ user.email }}</p>
+          </div>
+        </div>
+      {% else %}
+        <div class="gv-mobile-drawer__auth-cta">
+          <a href="{% url 'login' %}" class="gv-btn gv-btn--primary w-full justify-center">Log in</a>
+          <a href="{% url 'signup' %}" class="gv-btn gv-btn--ghost w-full justify-center">Create account</a>
+        </div>
+      {% endif %}
+
+      {% if active_cities and active_cities|length > 1 %}
+        <div class="gv-mobile-drawer__section">
+          <p class="gv-mobile-drawer__heading">Select city</p>
+          <div class="gv-mobile-drawer__cities">
+            {% for c in active_cities %}
+              <a href="{% url 'city_home' city_slug=c.slug %}" class="gv-mobile-drawer__city-pill {% if current_city and current_city.slug == c.slug %}is-active{% endif %}">
+                {{ c.name }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+
+      <div class="gv-mobile-drawer__section">
+        <p class="gv-mobile-drawer__heading">Explore</p>
+        <nav class="gv-mobile-drawer__nav">
+          <a href="{% if current_city %}{% url 'city_home' city_slug=current_city.slug %}{% else %}{% url 'home' %}{% endif %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' %}is-active{% endif %}">
+            {% icon "home" "1.2rem" %}<span>Home</span>
+          </a>
+          <a href="{% url 'categories' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'categories' or request.resolver_match.url_name == 'category_listings' %}is-active{% endif %}">
+            {% icon "search" "1.2rem" %}<span>Browse</span>
+          </a>
+          <a href="{% url 'how_it_works' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'how_it_works' %}is-active{% endif %}">
+            {% icon "check-circle" "1.2rem" %}<span>How it works &amp; FAQ</span>
+          </a>
+          {% if user.seller_profile.city %}
+            <a href="{% url 'create_listing' city_slug=user.seller_profile.city.slug %}" class="post-item-cta gv-mobile-drawer__link gv-mobile-drawer__link--post">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% elif current_city %}
+            <a href="{% url 'create_listing' city_slug=current_city.slug %}" class="post-item-cta gv-mobile-drawer__link gv-mobile-drawer__link--post">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% elif active_cities.first %}
+            <a href="{% url 'create_listing' city_slug=active_cities.first.slug %}" class="post-item-cta gv-mobile-drawer__link gv-mobile-drawer__link--post">
+              {% icon "plus" "1.2rem" %}<span>Post an item</span>
+            </a>
+          {% endif %}
+        </nav>
+      </div>
+
+      {% if user.is_authenticated %}
+        <div class="gv-mobile-drawer__section">
+          <p class="gv-mobile-drawer__heading">My account</p>
+          <nav class="gv-mobile-drawer__nav">
+            {% if user.is_staff %}
+              <a href="{% url 'dashboard_index' %}" class="gv-mobile-drawer__link">
+                {% icon "check-circle" "1.1rem" %}<span>Admin Dashboard</span>
+              </a>
+            {% endif %}
+            <a href="{% url 'profile_setup' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'profile_setup' %}is-active{% endif %}">
+              {% icon "user" "1.1rem" %}<span>Profile</span>
+            </a>
+            <a href="{% url 'my_listings' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'my_listings' %}is-active{% endif %}">
+              {% icon "menu" "1.1rem" %}<span>My listings</span>
+            </a>
+            <a href="{% url 'favorites' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'favorites' %}is-active{% endif %}">
+              {% icon "heart" "1.1rem" %}<span>Saved</span>
+            </a>
+            <a href="{% url 'my_alerts' %}" class="gv-mobile-drawer__link {% if request.resolver_match.url_name == 'my_alerts' or request.resolver_match.url_name == 'alert_unsubscribe' %}is-active{% endif %}">
+              {% icon "bell" "1.1rem" %}<span>Alerts</span>
+            </a>
+            <form method="post" action="{% url 'logout' %}" data-auth-confirm="Are you sure you want to log out?" class="mt-1">
+              {% csrf_token %}
+              <button type="submit" class="gv-mobile-drawer__link gv-mobile-drawer__link--logout w-full">
+                {% icon "logout" "1.1rem" %}<span>Logout</span>
+              </button>
+            </form>
+          </nav>
+        </div>
+      {% endif %}
+
+      <div class="gv-mobile-drawer__section">
+        <p class="gv-mobile-drawer__heading">Community &amp; Legal</p>
+        <nav class="gv-mobile-drawer__subnav">
+          <a href="{% url 'safety_tips' %}" class="gv-mobile-drawer__sublink">Safety tips</a>
+          <a href="{% url 'community_rules' %}" class="gv-mobile-drawer__sublink">Community rules</a>
+          <a href="{% url 'prohibited_items' %}" class="gv-mobile-drawer__sublink">Prohibited items</a>
+          <a href="{% url 'about' %}" class="gv-mobile-drawer__sublink">About GreenVasa</a>
+          <a href="{% url 'contact' %}" class="gv-mobile-drawer__sublink">Contact us</a>
+          <a href="{% url 'terms' %}" class="gv-mobile-drawer__sublink">Terms of use</a>
+          <a href="{% url 'privacy' %}" class="gv-mobile-drawer__sublink">Privacy policy</a>
+        </nav>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("gv-hamburger-btn");
+      var drawer = document.getElementById("gv-mobile-drawer");
+      var backdrop = document.getElementById("gv-mobile-backdrop");
+      var closeBtn = document.getElementById("gv-mobile-drawer-close");
+      if (!btn || !drawer || !backdrop) return;
+
+      function open() {
+        drawer.hidden = false;
+        backdrop.hidden = false;
+        requestAnimationFrame(function () {
+          drawer.classList.add("is-open");
+          backdrop.classList.add("is-open");
+          btn.setAttribute("aria-expanded", "true");
+          btn.setAttribute("aria-label", "Close navigation menu");
+          document.body.classList.add("gv-drawer-open");
+          if (closeBtn) closeBtn.focus();
+        });
+      }
+
+      function close() {
+        drawer.classList.remove("is-open");
+        backdrop.classList.remove("is-open");
+        btn.setAttribute("aria-expanded", "false");
+        btn.setAttribute("aria-label", "Open navigation menu");
+        document.body.classList.remove("gv-drawer-open");
+        setTimeout(function () {
+          if (!drawer.classList.contains("is-open")) {
+            drawer.hidden = true;
+            backdrop.hidden = true;
+          }
+        }, 280);
+        btn.focus();
+      }
+
+      btn.addEventListener("click", function () {
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (isOpen) close();
+        else open();
+      });
+
+      if (closeBtn) closeBtn.addEventListener("click", close);
+      backdrop.addEventListener("click", close);
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !drawer.hidden && drawer.classList.contains("is-open")) {
+          close();
+        }
+      });
+
+      drawer.addEventListener("click", function (e) {
+        var link = e.target.closest("a");
+        if (link && link.getAttribute("href") && link.getAttribute("href").startsWith("#")) {
+          close();
+        }
+      });
+    })();
+  </script>
+  <nav class="gv-mobile-nav" aria-label="Main navigation">
+    <a href="{% url 'home' %}" class="gv-mobile-nav__link {% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' or request.resolver_match.url_name == 'category_listings' %}is-active{% endif %}">
+      {% icon "home" "1.3rem" %}<span>Home</span>
+    </a>
+    <a href="{% if current_city %}{% url 'city_home' city_slug=current_city.slug %}#search{% else %}{% url 'home' %}#search{% endif %}" class="gv-mobile-nav__link">
+      {% icon "search" "1.3rem" %}<span>Search</span>
+    </a>
+    {% if user.is_authenticated and user.seller_profile.city %}
+      <a href="{% url 'create_listing' city_slug=user.seller_profile.city.slug %}" aria-label="Post an item" class="gv-mobile-nav__post">
+        {% icon "plus" "1.35rem" %}<span>Post</span>
+      </a>
+    {% elif current_city %}
+      <a href="{% url 'create_listing' city_slug=current_city.slug %}" aria-label="Post an item" class="gv-mobile-nav__post">
+        {% icon "plus" "1.35rem" %}<span>Post</span>
+      </a>
+    {% else %}
+      <a href="{% url 'home' %}" aria-label="Post an item" class="gv-mobile-nav__post">
+        {% icon "plus" "1.35rem" %}<span>Post</span>
+      </a>
+    {% endif %}
+    <a href="{% url 'favorites' %}" class="gv-mobile-nav__link {% if request.resolver_match.url_name == 'favorites' %}is-active{% endif %}">
+      {% icon "heart" "1.3rem" %}<span>Saved</span>
+    </a>
+    <a href="{% url 'profile_setup' %}" class="gv-mobile-nav__link {% if request.resolver_match.url_name == 'profile_setup' %}is-active{% endif %}">
+      {% icon "user" "1.3rem" %}<span>Profile</span>
+    </a>
+  </nav>
+  <main class="min-h-[72vh] flex-1 w-full{% if request.resolver_match.url_name == 'report_buyer' %} buyer-report-main{% endif %}{% if request.resolver_match.url_name == 'my_alerts' or request.resolver_match.url_name == 'my_listings' or request.resolver_match.url_name == 'favorites' %} account-compact-main{% endif %}{% if request.resolver_match.url_name == 'my_listings' or request.resolver_match.url_name == 'favorites' or request.resolver_match.url_name == 'my_alerts' %} account-listings-main{% endif %}{% if request.resolver_match.url_name == 'my_alerts' %} my-alerts-main{% endif %}{% if request.resolver_match.url_name == 'about' or request.resolver_match.url_name == 'safety_tips' or request.resolver_match.url_name == 'community_rules' or request.resolver_match.url_name == 'prohibited_items' or request.resolver_match.url_name == 'terms' or request.resolver_match.url_name == 'privacy' %} policy-info-main{% endif %}{% if request.resolver_match.url_name == 'categories' %} categories-main{% endif %}{% if request.resolver_match.url_name == 'how_it_works' %} how-it-works-main{% endif %}{% if request.resolver_match.url_name == 'contact' %} contact-main{% endif %}{% if request.resolver_match.url_name == 'profile_setup' %} profile-main{% endif %}{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' or request.resolver_match.url_name == 'category_listings' %} marketplace-home-main{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'city_home' %} has-hero{% endif %}{% elif request.resolver_match.url_name == 'create_listing' or request.resolver_match.url_name == 'edit_listing' %} listing-form-main{% else %} px-3 py-5 sm:px-6 sm:py-8 lg:px-10{% endif %}">
+    {% if request.resolver_match.url_name != 'home' and request.resolver_match.url_name != 'city_home' and request.resolver_match.url_name != 'listing_detail' %}
+      <nav class="gv-breadcrumb" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="{% if current_city %}{% url 'city_home' city_slug=current_city.slug %}{% else %}{% url 'home' %}{% endif %}">Home</a></li>
+          <li class="gv-breadcrumb__separator" aria-hidden="true">/</li>
+          {% if request.resolver_match.url_name == 'edit_listing' and listing %}
+            <li><a href="{% url 'my_listings' %}">My listings</a></li><li class="gv-breadcrumb__separator" aria-hidden="true">/</li><li aria-current="page">Edit {{ listing.title }}</li>
+          {% elif request.resolver_match.url_name == 'report_buyer' %}
+            <li><a href="{% url 'my_listings' %}">My listings</a></li><li class="gv-breadcrumb__separator" aria-hidden="true">/</li><li aria-current="page">Report a buyer</li>
+          {% elif request.resolver_match.url_name == 'report_listing' and listing %}
+            <li><a href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></li><li class="gv-breadcrumb__separator" aria-hidden="true">/</li><li aria-current="page">Report listing</li>
+          {% elif request.resolver_match.url_name == 'category_listings' and active_category %}
+            <li><a href="{% url 'city_home' city_slug=current_city.slug %}">Browse</a></li><li class="gv-breadcrumb__separator" aria-hidden="true">/</li><li aria-current="page">{{ active_category.name }}</li>
+          {% elif request.resolver_match.url_name == 'create_listing' %}<li aria-current="page">Post an item</li>
+          {% elif request.resolver_match.url_name == 'profile_setup' %}<li aria-current="page">Profile</li>
+          {% elif request.resolver_match.url_name == 'my_listings' %}<li aria-current="page">My listings</li>
+          {% elif request.resolver_match.url_name == 'favorites' %}<li aria-current="page">Favourites</li>
+          {% elif request.resolver_match.url_name == 'my_alerts' %}<li aria-current="page">Alerts</li>
+          {% elif request.resolver_match.url_name == 'categories' %}<li aria-current="page">Browse</li>
+          {% elif request.resolver_match.url_name == 'how_it_works' %}<li aria-current="page">How it works</li>
+          {% elif request.resolver_match.url_name == 'about' %}<li aria-current="page">About GreenVasa</li>
+          {% elif request.resolver_match.url_name == 'faq' %}<li aria-current="page">FAQ</li>
+          {% elif request.resolver_match.url_name == 'contact' %}<li aria-current="page">Contact</li>
+          {% elif request.resolver_match.url_name == 'safety_tips' or request.resolver_match.url_name == 'safety_tips_alias' %}<li aria-current="page">Safety tips</li>
+          {% elif request.resolver_match.url_name == 'community_rules' %}<li aria-current="page">Community rules</li>
+          {% elif request.resolver_match.url_name == 'prohibited_items' %}<li aria-current="page">Prohibited items</li>
+          {% elif request.resolver_match.url_name == 'terms' %}<li aria-current="page">Terms of use</li>
+          {% elif request.resolver_match.url_name == 'privacy' %}<li aria-current="page">Privacy policy</li>
+          {% elif request.resolver_match.url_name == 'login' %}<li aria-current="page">Log in</li>
+          {% elif request.resolver_match.url_name == 'signup' %}<li aria-current="page">Sign up</li>
+          {% elif request.resolver_match.url_name == 'report_seller' %}<li aria-current="page">Report a seller</li>
+          {% elif request.resolver_match.url_name == 'seller_public_profile' %}<li aria-current="page">Seller profile</li>
+          {% elif request.resolver_match.url_name == 'user_dashboard' %}<li aria-current="page">Dashboard</li>
+          {% elif request.resolver_match.url_name == 'alert_unsubscribe' %}<li aria-current="page">Stop alert emails</li>
+          {% elif request.resolver_match.url_name == 'password_reset' %}<li aria-current="page">Reset password</li>
+          {% elif request.resolver_match.url_name == 'password_reset_done' %}<li aria-current="page">Password reset email sent</li>
+          {% elif request.resolver_match.url_name == 'password_reset_confirm' %}<li aria-current="page">Choose a new password</li>
+          {% elif request.resolver_match.url_name == 'password_reset_complete' %}<li aria-current="page">Password reset complete</li>
+          {% else %}<li aria-current="page">GreenVasa</li>{% endif %}
+        </ol>
+      </nav>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  {% block footer %}
+  <footer class="gv-footer">
+    <div class="gv-footer__inner">
+      <div class="gv-footer__top">
+        <div class="gv-footer__brand">
+          <div class="gv-footer__brand-name">
+            <img src="{% static 'images/logo-mark.svg' %}" alt="GreenVasa logo" width="56" height="56">
+            <span>GreenVasa</span>
+          </div>
+          <p class="gv-footer__tagline">Good finds, close by.</p>
+          <p class="gv-footer__location">Connecting neighbours in Lavasa, Maharashtra.</p>
+        </div>
+
+        <section class="gv-footer__links" aria-label="Footer links">
+          <div class="gv-footer__link-groups">
+            <div class="gv-footer__group">
+              <h3>Marketplace</h3>
+              <ul>
+                <li><a href="{% url 'about' %}">About GreenVasa</a></li>
+                <li><a href="{% url 'how_it_works' %}">How It Works &amp; FAQ</a></li>
+              </ul>
+            </div>
+            <div class="gv-footer__group">
+              <h3>Safety &amp; Community</h3>
+              <ul>
+                <li><a href="{% url 'safety_tips' %}">Safety Tips</a></li>
+                <li><a href="{% url 'community_rules' %}">Community Rules</a></li>
+                <li><a href="{% url 'prohibited_items' %}">Prohibited Items</a></li>
+              </ul>
+            </div>
+            <div class="gv-footer__group">
+              <h3>Legal</h3>
+              <ul>
+                <li><a href="{% url 'terms' %}">Terms of Use</a></li>
+                <li><a href="{% url 'privacy' %}">Privacy Policy</a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="gv-footer__group gv-footer__connect" aria-labelledby="footer-contact-heading">
+          <h2 id="footer-contact-heading">Contact</h2>
+          <ul>
+            <li><a href="{% url 'contact' %}">Contact Us</a></li>
+            <li><a class="gv-footer__instagram" href="https://www.instagram.com/christ_university_lavasa/" target="_blank" rel="noopener noreferrer" aria-label="Christ Lavasa on Instagram">
+              <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18" cy="6" r="1.25" fill="currentColor"/></svg>
+            </a></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="gv-footer__bottom">
+        <p><a href="https://www.christuniversity.in/" target="_blank" rel="noopener noreferrer">&copy; {% now "Y" %} CHRIST (Deemed to be University)</a></p>
+        <div class="gv-footer__bottom-right">
+          <p>Developed and maintained by <a href="https://christinfotech.org/" target="_blank" rel="noopener noreferrer">CHRIST Infotech</a></p>
+        </div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <button type="button" class="back-to-top" id="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-7 7 7-7 7 7" /></svg>
+  </button>
+  <div id="gv-toast" role="status" aria-live="polite" class="gv-toast fixed left-1/2 z-[100] flex items-center gap-2 rounded-[8px] bg-[#1F2937] px-[14px] py-[8px] text-[13px] font-medium text-white shadow-lg pointer-events-none opacity-0 invisible" aria-atomic="true">
+    <svg class="h-4 w-4 shrink-0 text-[#10B981]" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+    </svg>
+    <span id="gv-toast-text"></span>
+  </div>
+  <script src="{% static 'js/app.js' %}?v=105" defer></script>
+  <script src="{% static 'js/auth-confirm.js' %}?v=3" defer></script>
+  <script>
+    (function () {
+      var navbar = document.getElementById('gv-navbar');
+      if (!navbar || !navbar.classList.contains('gv-navbar--hero')) return;
+      // Sentinel: a zero-height element placed right at the bottom of the hero
+      var hero = document.querySelector('.home-hero');
+      if (!hero) return;
+      var sentinel = document.createElement('div');
+      sentinel.style.cssText = 'position:absolute;bottom:0;left:0;width:1px;height:1px;pointer-events:none';
+      hero.style.position = hero.style.position || 'relative';
+      hero.appendChild(sentinel);
+      var io = new IntersectionObserver(function (entries) {
+        // When sentinel leaves viewport (hero scrolled past), go solid
+        navbar.classList.toggle('gv-navbar--scrolled', !entries[0].isIntersecting);
+      }, { threshold: 0 });
+      io.observe(sentinel);
+    })();
+  </script>
+
+  {% if messages %}
+    <div id="gv-toast-container" class="gv-toast-container" aria-live="polite">
+      {% for message in messages %}
+        <div class="gv-toast gv-toast-{% if 'error' in message.tags or 'danger' in message.tags %}danger{% elif 'warning' in message.tags %}warning{% elif 'success' in message.tags or 'auth-toast' in message.tags %}success{% else %}info{% endif %}" role="alert">
+          <div class="gv-toast-content">
+            <span class="gv-toast-icon" aria-hidden="true">
+              {% if 'error' in message.tags or 'danger' in message.tags %}⚠️{% elif 'warning' in message.tags %}⚠️{% elif 'success' in message.tags or 'auth-toast' in message.tags %}✓{% else %}ℹ️{% endif %}
+            </span>
+            <div class="gv-toast-message">{{ message }}</div>
+          </div>
+          <button type="button" class="gv-toast-close" onclick="this.closest('.gv-toast').remove()" aria-label="Close notification">&times;</button>
+        </div>
+      {% endfor %}
+    </div>
+    <script>
+      (function() {
+        var toasts = document.querySelectorAll('.gv-toast');
+        if (toasts.length > 0) {
+          setTimeout(function() {
+            toasts.forEach(function(toast) {
+              toast.classList.add('is-dismissed');
+              setTimeout(function() {
+                if (toast && toast.parentNode) { toast.remove(); }
+              }, 300);
+            });
+          }, 20000);
+        }
+      })();
+    </script>
+  {% endif %}
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

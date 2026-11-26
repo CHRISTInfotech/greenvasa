@@ -1,0 +1,180 @@
+{% extends "marketplace/base.html" %}
+{% load icons %}
+{% block title %}{% if listing %}Edit{% else %}Post{% endif %} an item in {{ city.name }} | GreenVasa{% endblock %}
+{% block content %}
+<div class="listing-form-shell">
+  <div class="listing-form-card">
+    <div class="listing-form-heading">
+      <p class="listing-form-eyebrow">GREENVASA MARKETPLACE <span aria-hidden="true">·</span> {{ city.name }}</p>
+      <h1 id="listing-form-title">{% if listing %}Edit your item{% else %}Post an item{% endif %}</h1>
+      <p class="listing-form-intro">Give your item a great new home in your neighbourhood.</p>
+    </div>
+    <form id="listing-form" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% if form.errors and not form.non_field_errors %}<p class="listing-form-error" role="alert">Please complete the required item details below before posting.</p>{% endif %}
+      {% for error in form.non_field_errors %}<p class="listing-form-error">{{ error }}</p>{% endfor %}
+
+      <section class="listing-form-section" aria-labelledby="listing-photos-title">
+        <h2 id="listing-photos-title">Photos</h2>
+        <p class="listing-form-section-intro">Add clear photos so neighbours can see what you’re offering.</p>
+        {% include "marketplace/_listing_form_field.html" with field=form.images %}
+      </section>
+
+      <section class="listing-form-section" aria-labelledby="listing-details-title">
+        <h2 id="listing-details-title">Details</h2>
+        <div class="listing-category-title-row">
+          {% include "marketplace/_listing_form_field.html" with field=form.category %}
+          {% include "marketplace/_listing_form_field.html" with field=form.new_category %}
+        </div>
+        {% include "marketplace/_listing_form_field.html" with field=form.title %}
+        {% include "marketplace/_listing_form_field.html" with field=form.description %}
+        {% include "marketplace/_listing_form_field.html" with field=form.condition %}
+
+        <div id="item-fields" class="listing-form-panel listing-form-panel--item">
+          <h3>Product details <span>(optional)</span></h3>
+          {% include "marketplace/_listing_form_field.html" with field=form.item_brand %}
+          {% include "marketplace/_listing_form_field.html" with field=form.item_age %}
+          {% include "marketplace/_listing_form_field.html" with field=form.item_warranty %}
+        </div>
+        <div id="vehicle-fields" data-vehicle-category="{{ vehicle_category_id }}" hidden class="listing-form-panel listing-form-panel--vehicle">
+          <h3>Vehicle details</h3>
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_brand %}
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_model %}
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_year %}
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_km_driven %}
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_fuel_type %}
+          {% include "marketplace/_listing_form_field.html" with field=form.vehicle_owners %}
+        </div>
+        <div id="custom-details" class="listing-form-panel listing-form-panel--custom">
+          <h3 id="custom-details-title">Additional details <span>(optional)</span></h3>
+          <p id="custom-details-help" class="listing-form-section-intro">Add anything else buyers should know. Up to 8 details.</p>
+          <p id="custom-details-example" class="listing-form-detail-example" hidden></p>
+          <div id="detail-rows" class="listing-form-detail-rows">
+            {% for label, value in form.detail_rows %}
+            <div class="detail-row">
+              <input name="detail_label" maxlength="40" value="{{ label }}" placeholder="Name" class="field-control">
+              <input name="detail_value" maxlength="100" value="{{ value }}" placeholder="Value" class="field-control">
+              <button type="button" class="remove-detail" aria-label="Remove detail">&times;</button>
+            </div>
+            {% endfor %}
+          </div>
+          <button type="button" id="add-detail" class="listing-form-add-detail">+ Add a detail</button>
+          <template id="detail-template">
+            <div class="detail-row">
+              <input name="detail_label" maxlength="40" placeholder="Name" class="field-control">
+              <input name="detail_value" maxlength="100" placeholder="Value" class="field-control">
+              <button type="button" class="remove-detail" aria-label="Remove detail">&times;</button>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <section class="listing-form-section listing-form-section--price-area" aria-labelledby="listing-price-title">
+        <h2 id="listing-price-title">Price and area</h2>
+        <div class="listing-form-price-area-grid">
+          {% include "marketplace/_listing_form_field.html" with field=form.price %}
+          {% include "marketplace/_listing_form_field.html" with field=form.area %}
+        </div>
+      </section>
+
+      <section class="listing-form-section listing-form-contact" aria-labelledby="listing-contact-title">
+        <h2 id="listing-contact-title">Contact</h2>
+        <p>Buyers can contact you using the phone number on your profile.</p>
+        {% if contact_phone %}<p class="listing-form-contact-phone">{{ contact_phone }}</p>{% endif %}
+        <a href="{% url 'profile_setup' %}">Update contact details</a>
+      </section>
+
+      <p class="listing-form-visibility">Your listing will be visible to people in {{ city.name }}.</p>
+      {% if has_privacy_consent %}
+        <div class="listing-form-consent flex items-center gap-2 text-xs text-emerald-800 my-2" style="display:flex;align-items:center;gap:0.5rem;font-size:0.75rem;color:#14532d;margin-block:0.5rem;">
+          <span style="font-weight:bold;color:#1e8e4e">✓</span>
+          <span>Privacy Policy accepted (your mobile number and email will be visible to logged-in neighbours). <a href="{% url 'privacy' %}" target="_blank" style="text-decoration:underline;">Read policy</a></span>
+        </div>
+      {% else %}
+        <div class="listing-form-consent rounded-xl border border-amber-200 bg-[#FEF3C7] p-3 text-xs text-amber-950 my-3" style="border-radius:0.75rem;border:1px solid #fde68a;background-color:#fef3c7;padding:0.75rem;font-size:0.75rem;color:#451a03;margin-block:0.75rem;">
+          <label style="display:flex;align-items:flex-start;gap:0.5rem;cursor:pointer;">
+            <input type="checkbox" name="accept_privacy" value="1" required style="margin-top:0.15rem;accent-color:#14532d;">
+            <span>
+              <strong style="color:#14532d;">Privacy Policy agreement:</strong> I agree to GreenVasa's <a href="{% url 'privacy' %}" target="_blank" style="font-weight:bold;text-decoration:underline;color:#14532d;">Privacy Policy</a> that my name, mobile number and email address will be visible to logged-in neighbours interested in this item.
+            </span>
+          </label>
+        </div>
+      {% endif %}
+      <div class="listing-form-actions">
+        {% if listing %}<a class="listing-form-cancel" href="{% url 'my_listings' %}">Cancel</a>{% endif %}
+        <button type="submit" id="listing-form-submit" class="listing-form-primary">{% if listing %}Save changes{% else %}Post item{% endif %}</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+(function () {
+  var form = document.getElementById("listing-form");
+  var submit = document.getElementById("listing-form-submit");
+  if (!form || !submit) return;
+  form.addEventListener("submit", function (event) {
+    if (form.dataset.submitting === "true") {
+      event.preventDefault();
+      return;
+    }
+    form.dataset.submitting = "true";
+    submit.disabled = true;
+    submit.setAttribute("aria-busy", "true");
+        submit.textContent = "{% if listing %}Saving changes...{% else %}Posting item...{% endif %}";
+  });
+})();
+</script>
+{{ listing_category_slugs|json_script:"listing-category-slugs" }}
+<script>
+(function () {
+  var input = document.getElementById("id_images");
+  if (!input || !window.DataTransfer) return;
+  var existing = {{ existing_image_count|default:0 }};
+  var max = 5 - existing;
+  var files = [];
+  var box = document.createElement("div");
+  box.className = "listing-form-photo-preview";
+  var counter = document.createElement("p");
+  counter.className = "listing-form-photo-counter";
+  input.parentNode.appendChild(box);
+  input.parentNode.appendChild(counter);
+  function sync() {
+    var dt = new DataTransfer();
+    files.forEach(function (file) { dt.items.add(file); });
+    input.files = dt.files;
+    box.innerHTML = "";
+    files.forEach(function (file, index) {
+      var cell = document.createElement("div");
+      cell.className = "listing-form-photo-preview__item";
+      var img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      img.alt = "Selected photo " + (index + 1);
+      var remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Remove photo");
+      remove.addEventListener("click", function () {
+        files.splice(index, 1);
+        sync();
+      });
+      cell.appendChild(img);
+      cell.appendChild(remove);
+      box.appendChild(cell);
+    });
+    counter.textContent = files.length + " of " + max + " new photos selected";
+  }
+  input.addEventListener("change", function () {
+    Array.prototype.slice.call(input.files).forEach(function (file) {
+      var duplicate = files.some(function (existingFile) {
+        return existingFile.name === file.name && existingFile.size === file.size;
+      });
+      if (files.length < max && !duplicate) files.push(file);
+    });
+    sync();
+  });
+  sync();
+})();
+</script>
+{% endblock %}
+
+
