@@ -8,7 +8,7 @@ boto3==1.43.123
 botocore==1.43.123
 certifi==2026.10.23
 charset-normalizer==3.5.2
-Django==5.2.18
+Django==5.2.20
 django-allauth==65.22.1
 django-storages==1.14.6
 frozenlist==1.8.0
